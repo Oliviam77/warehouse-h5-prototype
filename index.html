@@ -1947,6 +1947,9 @@ function openInPrep() {
   var pkgs = PKGS.filter(function (p) { return S.prepPick[p.no] && p.st === '已入库' && p.wh === u.wh; });
   if (!pkgs.length) { toast('请先勾选要改为待发货的包裹', 'err'); return; }
   var sh = $('inPrepSheet');
+  if (typeof closePrepLocsPop === 'function') closePrepLocsPop();
+  S.prepKeepLoc = true;
+  S.prepNewLoc = '';
   sh.style.setProperty('--prep-h', prepSheetHeight() + 'px');
   renderInPrepSheet(pkgs);
   sh.classList.add('lift');
@@ -1963,6 +1966,8 @@ function fixInPrepFit() {
 }
 function closeInPrep() {
   if (typeof closePrepLocsPop === 'function') closePrepLocsPop();
+  S.prepKeepLoc = true;
+  S.prepNewLoc = '';
   $('inPrepMask').classList.remove('show');
   $('inPrepSheet').style.transform = '';
 }
@@ -2000,7 +2005,7 @@ function renderInPrepSheet(pkgs) {
 }
 function toggleInPrepKeep() {
   S.prepKeepLoc = !S.prepKeepLoc;
-  if (!S.prepKeepLoc) S.prepNewLoc = '';
+  if (!S.prepKeepLoc) { S.prepNewLoc = ''; S_prepLocsOpen = false; }
   var pkgs = $('inPrepMask')._pkgs || [];
   renderInPrepSheet(pkgs);
   if (!S.prepKeepLoc) { var inp = $('prepNewLoc'); if (inp) inp.focus(); }
