@@ -1919,17 +1919,18 @@ function scanPrepInStock() {
   if (uni) {
     p.st = '待发货'; p.loc = newLoc; p.tm = time; p.prepLoc = newLoc;
     p.trace.unshift([time, S.user.wh, '改为待发货', '新货位 ' + newLoc + '（扫码连续转），操作人 ' + S.user.name]);
-    S.prepScanMsg = { kind: 'ok', text: '已转待发货：' + p.no + ' · 新货位 ' + newLoc };
+    S.prepScanMsg = null;
   } else {
     p.st = '待发货'; p.tm = time; p.prepLoc = p.loc || '';
     p.trace.unshift([time, S.user.wh, '改为待发货', '沿用原货位 ' + (p.loc || '—') + '（扫码转），操作人 ' + S.user.name]);
-    S.prepScanMsg = { kind: 'ok', text: '已转待发货：' + p.no + ' · 沿用原货位 ' + (p.loc || '—') };
+    S.prepScanMsg = null;
   }
   S.prepHl = '';
   scan.value = '';
   saveProtoState();
   buzz(30);
   renderIn(); syncPrepDock(); focusPrepScan(30);
+  toast('已转待发货 · ' + p.no, 'ok');
 }
 function prepReadyListHtml() {
   var u = S.user; if (!u) return '';
