@@ -516,7 +516,6 @@
   .list-meta{grid-area:2 / 2;display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 5px;min-width:0;}
   .list-meta > span{flex:none;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
   .list-meta:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px;border-radius:3px;}
-  .list-meta-dot{flex:none;color:var(--ink-3);font-size:10.5px;line-height:1;margin:0 1px;}
   .list-field-tag{display:inline-block;padding:1px 5px;border-radius:5px;background:#EAF3FA;font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap;}
   .list-field-tag.list-transfer-number{background:#D7E4ED;color:var(--brand);}
   /* 待发货 · 扫码条 */
@@ -546,8 +545,8 @@
   .lm-trigger .lm-tr-t b{font-weight:800;letter-spacing:.3px;}
   .lm-trigger .lm-tr-ic{flex:none;width:18px;height:18px;border-radius:50%;background:#176041;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700;}
   .lm-trigger .lm-tr-act{flex:none;height:26px;line-height:24px;padding:0 9px;border-radius:7px;border:1px solid #B9DFC9;background:#fff;color:#176041;font-size:12px;font-weight:600;}
-  .lm-trigger .lm-tr-ic-r{flex:none;width:26px;height:26px;border-radius:50%;background:#EFF4F8;color:#8FA5BA;display:flex;align-items:center;justify-content:center;}
-  .lm-trigger .lm-tr-ic-r svg{width:15px;height:15px;}
+  .lm-trigger .lm-tr-ic-r{flex:none;color:var(--brand);display:flex;align-items:center;}
+  .lm-trigger .lm-tr-ic-r svg{width:18px;height:18px;}
   .lm-locked{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 8px 0 12px;background:#EAF6EF;border:1px solid #B9DFC9;border-radius:8px;box-sizing:border-box;}
   .lm-locked .lm-lk-ic{flex:none;width:18px;height:18px;border-radius:50%;background:#176041;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700;}
   .lm-locked .lm-lk-t{flex:1 1 auto;min-width:0;font-size:13px;color:#176041;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -1270,8 +1269,7 @@ function packageListHeading(no, detailAction) {
 }
 function packageListMetadata(type, palletId, context) {
   var pallet = packageListFieldTag(palletId, '托盘ID', 'list-pallet');
-  var sep = (type && (pallet || context)) ? '<span class="list-meta-dot" aria-hidden="true">·</span>' : '';
-  var meta = packageListContext(type) + sep + pallet + context;
+  var meta = packageListContext(type && pallet ? type + ' ·' : type) + pallet + context;
   return meta ? '<div class="meta list-meta" tabindex="0" role="group" aria-label="包裹信息">' + meta + '</div>' : '';
 }
 function packageListContext(value) {
