@@ -1114,7 +1114,7 @@
   <div style="font-size:10.5px;color:var(--ink-3);margin-bottom:6px;">常用货位</div>
   <div id="scanLocQuick" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
   <div style="display:flex;gap:9px;margin-top:14px;">
-    <button type="button" class="btn btn-ghost" id="scanLocClear" style="flex:1;" onclick="clearScanLoc()">清空</button>
+    <button type="button" class="btn btn-ghost" id="scanLocClear" style="flex:1;display:none;" onclick="clearScanLoc()">清空</button>
     <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeScanLoc()">取消</button>
     <button type="button" class="btn btn-primary" style="flex:1.6;" onclick="confirmScanLoc()">确定</button>
   </div>
@@ -2239,8 +2239,7 @@ function closeScanLoc() {
   var c = $('scanLocClear'); if (c) c.style.display = 'none';
 }
 function clearScanLoc() {
-  var ctx = S_scanLocCtx;
-  if (ctx !== 'uniform') return;
+  if (S_scanLocCtx !== 'uniform') return;
   closeScanLoc();
   S.prepUniform = false;
   S.prepUniformLocked = false;
