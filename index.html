@@ -518,7 +518,9 @@
   .list-meta:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px;border-radius:3px;}
   .list-field-tag{display:inline-block;padding:1px 5px;border-radius:5px;background:#EAF3FA;font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap;}
   .list-field-tag.list-transfer-number{background:#D7E4ED;color:var(--brand);}
-  .sub-tabs{display:flex;align-items:center;gap:18px;margin:0 0 10px;padding:0;border-bottom:1px solid var(--line-2);}
+  .sub-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;border-bottom:1px solid var(--line-2);}
+  .sub-tabs{display:flex;align-items:center;gap:18px;padding:0;}
+  .sub-tabs-row .sub-filter{flex:none;width:112px;height:30px;padding:0 8px;margin-bottom:-1px;border-radius:8px;font-size:12px;background:#fff;color:var(--brand-deep);box-sizing:border-box;}
   .sub-tab{appearance:none;border:none;background:transparent;padding:6px 0 9px;margin-bottom:-1px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--ink-3);cursor:pointer;border-bottom:2px solid transparent;}
   .sub-tab.on{color:var(--brand);font-weight:700;border-bottom-color:var(--brand);}
   .inbound-filter{display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:10px;}
@@ -1708,8 +1710,7 @@ function renderIn() {
       + listRowSide(pk.tm, statusTag(INBOUND_TYPES[entry.inboundType]))
       + '</div>';
   }).join('');
-  b.innerHTML = prepTabsHtml() + prepSubTabsHtml()
-    + '<div class="inbound-filter" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:12px;"><select class="input" id="inTypeFilter" aria-label="入库类型" onchange="inTypeSwitch(this.value)">' + typeOptions + '</select></div>'
+  b.innerHTML = prepTabsHtml() + prepSubTabsHtml('<select class="input sub-filter" id="inTypeFilter" aria-label="入库类型" onchange="inTypeSwitch(this.value)">' + typeOptions + '</select>')
     + '<div class="card">'
     + listCardHeading(IC.box, fullRange ? '本仓在库' : '今日入库', list.length, palletMoveButton('in'))
     + '<div class="plist">' + (rows || '<div class="pallet-empty">' + emptyMessage + '</div>') + '</div>'
@@ -1730,14 +1731,14 @@ function prepTabsHtml() {
     + '<button class="' + (S.inTab === 'prep' ? 'on' : '') + '" onclick="gotoPrepTab()">待发货' + (prepCount() ? '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;margin-left:4px;padding:0 4px;border-radius:999px;background:#0E4C7A;color:#fff;font-size:10px;line-height:1;">' + prepCount() + '</span>' : '') + '</button>'
     + '</div>';
 }
-function prepSubTabsHtml() {
+function prepSubTabsHtml(typeSelect) {
   function b(t, on, label) {
     return '<button type="button" class="sub-tab' + (on ? ' on' : '') + '" onclick="inTabSwitch(\'' + t + '\')">' + label + '</button>';
   }
-  return '<div class="sub-tabs" id="inSubTabs">'
+  return '<div class="sub-tabs-row"><div class="sub-tabs" id="inSubTabs">'
     + b('today', S.inTab === 'today', '今日入库')
     + b('all', S.inTab === 'all', '全部在库')
-    + '</div>';
+    + '</div>' + (typeSelect || '') + '</div>';
 }
 function prepChipHtml() {
   var n = prepCount();
