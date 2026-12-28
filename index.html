@@ -3475,13 +3475,16 @@ function queuedPalletPackages() {
 
 
 /* ==================== 批量移仓（扫单号 · 免打托） ==================== */
-var BM_WAREHOUSES = ['华南中心仓', '华东中心仓', '华北中心仓', '义乌中心仓'];
+var BM_WAREHOUSES = ['清源仓', '派力仓', '银羽仓（新疆）', '利沣仓（东莞）', '西安仓'];
 function batchMoveList() {
   return Array.isArray(S.batchMove) ? S.batchMove : [];
 }
 function openBatchMove() {
   S.batchMove = [];
-  S.batchMoveTarget = { wh: '', loc: '' };
+  var whList = (S.user && S.user.wh) || '';
+  var defWh = BM_WAREHOUSES.indexOf(whList) >= 0 ? whList : BM_WAREHOUSES[0];
+  S.batchMoveTarget = { wh: defWh, loc: '' };
+  S.batchMoveWhOpen = false;
   S.batchMoveFail = {};
   var el = $('bmScan'); if (el) el.value = '';
   go('batch-move');
