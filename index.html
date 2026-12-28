@@ -536,6 +536,11 @@
   .lm-loc input::placeholder{color:#9AA9B8;}
   .lm-loc button{flex:none;width:28px;height:28px;border-radius:7px;border:1px solid var(--control-border);background:var(--brand-tint);display:grid;place-items:center;cursor:pointer;color:var(--brand);padding:0;}
   .lm-loc button svg{width:16px;height:16px;}
+  .lm-locked{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 8px 0 12px;background:#EAF6EF;border:1px solid #B9DFC9;border-radius:8px;box-sizing:border-box;}
+  .lm-locked .lm-lk-ic{flex:none;width:18px;height:18px;border-radius:50%;background:#176041;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700;}
+  .lm-locked .lm-lk-t{flex:1 1 auto;min-width:0;font-size:13px;color:#176041;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .lm-locked .lm-lk-t b{font-weight:800;letter-spacing:.3px;}
+  .lm-locked .lm-edit{flex:none;height:28px;padding:0 10px;border-radius:7px;border:1px solid #B9DFC9;background:#fff;color:#176041;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;}
   .lm-tip{width:100%;font-size:10.5px;color:var(--ink-3);line-height:1.5;}
   /* 待发货 · 扫码结果条 */
   .prep-scan-result{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:12px;}
@@ -1408,7 +1413,7 @@ var SEED_SIGNED = [
   { no: '332855122', wh: '青源仓', loc: 'B-01-02', tm: _D1 + ' 16:20:00', mv: 'MY20261118006', type: '散包', palletId: palletIdForPackage('332855122') }
 ];
 
-var S = { user: null, page: 'login', prepPick: {}, prepKeepLoc: true, prepNewLoc: '', prepUniform: false, prepUniformLoc: '', prepHl: '', prepScanMsg: null, inPkg: null, outPkgs: [], srMode: 'package', srResult: null, pkBox: null, signedLog: SEED_SIGNED.slice(), inLog: [], lastIn: null, dtPkg: null, warehouseRecord: null, prevPage: 'in', pickedIn: {}, signLoc: '',
+var S = { user: null, page: 'login', prepPick: {}, prepKeepLoc: true, prepNewLoc: '', prepUniform: false, prepUniformLoc: '', prepUniformLocked: false, prepHl: '', prepScanMsg: null, inPkg: null, outPkgs: [], srMode: 'package', srResult: null, pkBox: null, signedLog: SEED_SIGNED.slice(), inLog: [], lastIn: null, dtPkg: null, warehouseRecord: null, prevPage: 'in', pickedIn: {}, signLoc: '',
   inView: 'list', packView: 'list', outView: 'list', inTab: 'today', inType: 'all', packTab: 'today', palletTab: 'today', activePallet: null, palletMove: null, outTab: 'moving', outBackNo: '', outTransit: null, signTab: 'wait', signRange: 'today', stats: { in: 0, out: 0, sign: 0 } };
 function $(id) { return document.getElementById(id); }
 function nowStr() {
@@ -1835,14 +1840,18 @@ function prepLocModeHtml() {
     + '<button type="button" class="' + (uni ? 'on' : '') + '" onclick="setPrepLocMode(true)">统一新货位</button>'
     + '</span></div>'
     + (uni
-      ? '<div class="lm-loc"><input id="prepUniformLoc" value="' + escapeRecordText(S.prepUniformLoc || '') + '" placeholder="输入或扫描新货位，如 B-02-03" autocomplete="off" oninput="prepUniformLocInput(this)">'
-        + '<button type="button" onclick="openPrepUniformScan()" title="扫描货位" aria-label="扫描货位"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></button></div>'
+      ? (S.prepUniformLocked && (S.prepUniformLoc || '').trim()
+        ? '<div class="lm-locked" id="prepUniformLocked"><span class="lm-lk-ic">✓</span><span class="lm-lk-t">目标货位：<b>' + escapeRecordText(S.prepUniformLoc) + '</b></span><button type="button" class="lm-edit" onclick="editPrepUniformLoc()">修改</button></div>'
+        : '<div class="lm-loc"><input id="prepUniformLoc" value="' + escapeRecordText(S.prepUniformLoc || '') + '" placeholder="输入或扫描新货位，如 B-02-03" autocomplete="off" oninput="prepUniformLocInput(this)" onkeydown="if(event.key===\'Enter\' && !event.isComposing)lockPrepUniformLoc()">'
+          + '<button type="button" onclick="openPrepUniformScan()" title="扫描货位" aria-label="扫描货位"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></button></div>'
+        )
       : '')
     + '<div class="lm-tip">' + (uni ? '后续连续扫描的在库包裹将统一改为该新货位' : '扫描在库包裹后保留原货位，不改变货位') + '</div>'
     + '</div>';
 }
 function setPrepLocMode(uni) {
   S.prepUniform = !!uni;
+  S.prepUniformLocked = false;
   if (!uni) S.prepUniformLoc = '';
   renderIn();
   if (uni) { var el = $('prepUniformLoc'); if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } } }
@@ -1851,6 +1860,21 @@ function setPrepLocMode(uni) {
 function prepUniformLocInput(el) {
   S.prepUniformLoc = (el.value || '').toUpperCase();
   if (el.value !== S.prepUniformLoc) el.value = S.prepUniformLoc;
+}
+/* 货位录入成功后锁定：收起输入框为静态标签，焦点切回上方扫码框 */
+function lockPrepUniformLoc() {
+  var v = (S.prepUniformLoc || '').trim().toUpperCase();
+  if (!v) { return; }
+  S.prepUniformLoc = v;
+  S.prepUniformLocked = true;
+  renderIn();
+  focusPrepScan(30);
+}
+function editPrepUniformLoc() {
+  S.prepUniformLocked = false;
+  renderIn();
+  var el = $('prepUniformLoc');
+  if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } el.select && el.select(); }
 }
 function openPrepUniformScan() {
   S_scanLocCtx = 'uniform';
@@ -2246,8 +2270,9 @@ function confirmScanLoc() {
   closeScanLoc();
   if (ctx === 'uniform') {
     S.prepUniformLoc = v;
+    S.prepUniformLocked = true;
     renderIn();
-    toast('已扫描货位 ' + v, 'ok');
+    toast('目标货位已锁定：' + v, 'ok');
     focusPrepScan(30);
     return;
   }
