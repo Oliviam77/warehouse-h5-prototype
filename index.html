@@ -544,7 +544,8 @@
   .prep-scan-result .ic{flex:none;font-weight:800;}
   .prep-scan-result .msg{flex:1 1 auto;min-width:0;line-height:1.45;font-weight:600;}
   .prep-scan-result .btn{flex:none;height:28px;font-size:11.5px;padding:0 9px;border-radius:7px;}
-  .pl-item.prep-hl{background:#FFF8E6;border-radius:8px;box-shadow:0 0 0 2px #F3D27A inset;}
+  .pl-item.prep-hl{position:relative;background:#FFF8E6;border-radius:8px;}
+  .pl-item.prep-hl::before{content:"";position:absolute;inset:-3px -4px;border:2px solid #F3C94D;border-radius:10px;pointer-events:none;}
   .sub-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;}
   .sub-tabs-row .sub-filter{flex:none;width:132px;height:28px;padding:0 10px;border-radius:8px;font-size:12.5px;background:#fff;color:var(--brand-deep);box-sizing:border-box;}
   #inSubTabs .range-chip{min-height:28px;height:auto;box-sizing:border-box;}
@@ -1924,7 +1925,7 @@ function scanPrepInStock() {
     p.trace.unshift([time, S.user.wh, '改为待发货', '沿用原货位 ' + (p.loc || '—') + '（扫码转），操作人 ' + S.user.name]);
     S.prepScanMsg = { kind: 'ok', text: '已转待发货：' + p.no + ' · 沿用原货位 ' + (p.loc || '—') };
   }
-  S.prepHl = p.no;
+  S.prepHl = '';
   scan.value = '';
   saveProtoState();
   buzz(30);
