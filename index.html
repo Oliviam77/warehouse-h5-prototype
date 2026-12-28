@@ -1044,7 +1044,7 @@
     </button>
     <button type="button" class="tab" data-tab="in" onclick="go('in')">
       <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-inbox"/></svg>
-      <span>入库</span>
+      <span>库存</span>
     </button>
     <button type="button" class="tab" data-tab="out" onclick="go('out')">
       <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-truck"/></svg>
@@ -1727,7 +1727,7 @@ function prepCount() {
 }
 function prepTabsHtml() {
   return '<div class="segmented" id="inTabs" style="margin-bottom:12px;">'
-    + '<button class="' + (S.inTab !== 'prep' ? 'on' : '') + '" onclick="inTabSwitch(\'today\')">库存</button>'
+    + '<button class="' + (S.inTab !== 'prep' ? 'on' : '') + '" onclick="inTabSwitch(\'today\')">入库</button>'
     + '<button class="' + (S.inTab === 'prep' ? 'on' : '') + '" onclick="gotoPrepTab()">待发货' + (prepCount() ? '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;margin-left:4px;padding:0 4px;border-radius:999px;background:#0E4C7A;color:#fff;font-size:10px;line-height:1;">' + prepCount() + '</span>' : '') + '</button>'
     + '</div>';
 }
