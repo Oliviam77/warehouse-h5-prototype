@@ -1847,7 +1847,6 @@ function prepLocModeHtml() {
         ? '<button type="button" class="lm-trigger is-set" id="prepUniformTrigger" onclick="openPrepUniformScan()"><span class="lm-tr-ic">✓</span><span class="lm-tr-t">目标货位：<b>' + escapeRecordText(S.prepUniformLoc) + '</b></span><span class="lm-tr-act">修改</span></button>'
         : '<button type="button" class="lm-trigger" id="prepUniformTrigger" onclick="openPrepUniformScan()"><span class="lm-tr-t ph">选择或扫描新货位</span><span class="lm-tr-ic-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></span></button>'
       : '')
-    + '<div class="lm-tip">' + (uni ? '后续连续扫描的在库包裹将统一改为该新货位' : '扫描在库包裹后保留原货位，不改变货位') + '</div>'
     + '</div>';
 }
 function setPrepLocMode(uni) {
