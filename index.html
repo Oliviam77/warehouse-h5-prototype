@@ -512,6 +512,63 @@
   .pallet-move-actions{position:sticky;bottom:0;padding-bottom:6px;background:var(--bg);z-index:1;}
   .pallet-record-link{display:inline-block;max-width:100%;border:0;padding:0;background:none;color:var(--brand);font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer;}
   .pallet-empty{color:var(--ink-3);font-size:11.5px;padding:6px 0 8px;}
+  /* ===== 批量移仓（扫单号 · 免打托） ===== */
+  .in-batch-ops{display:inline-flex;align-items:center;gap:8px;flex:none;}
+  .in-batch-ops .btn{white-space:nowrap;}
+  .bm-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line-2);}
+  .bm-row:first-child{border-top:none;padding-top:2px;}
+  .bm-row .bm-main{flex:1 1 auto;min-width:0;}
+  .bm-row .bm-no{font-size:14px;font-weight:800;letter-spacing:.2px;line-height:1.3;font-variant-numeric:tabular-nums;color:var(--ink);}
+  .bm-row .bm-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:4px;}
+  .bm-row .bm-err{font-size:11px;color:var(--danger);margin-top:4px;font-weight:600;}
+  .bm-x{flex:none;width:26px;height:26px;border-radius:50%;border:none;background:#E3EBF1;color:#5B7285;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px;font-family:inherit;position:relative;}
+  .bm-x::after{content:"";position:absolute;inset:-6px;}
+  .bm-x:active{background:#D2DFE9;}
+  .bm-empty{padding:26px 6px 22px;text-align:center;}
+  .bm-empty .t1{font-size:13px;font-weight:700;color:var(--ink-2);}
+  .bm-empty .t2{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.6;}
+  .bm-actions{position:sticky;bottom:0;margin-top:auto;padding:12px 0 calc(6px + env(safe-area-inset-bottom));background:var(--bg);z-index:1;}
+  .bm-actions .btn{width:100%;}
+  .bm-actions .btn:disabled{background:#E8EFF4;color:#98A9B8;box-shadow:none;}
+  .bm-sheet-mask{position:absolute;inset:0;background:rgba(10,25,45,.55);z-index:40;display:none;}
+  .bm-sheet-mask.show{display:block;}
+  .bm-sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#F4F8FB;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;display:none;max-height:84%;overflow:auto;}
+  .bm-sheet.show{display:block;}
+  .bm-sheet .bm-hd{display:flex;align-items:center;margin-bottom:10px;}
+  .bm-sheet .bm-hd .t{font-size:15px;font-weight:800;color:var(--ink);}
+  .bm-sheet .bm-hd .x{margin-left:auto;width:26px;height:26px;border-radius:50%;background:#E6EDF4;color:#4A6076;font-size:15px;border:none;cursor:pointer;font-family:inherit;}
+  .bm-sum{display:flex;align-items:center;gap:8px;background:#EAF3FA;border:1px solid #CFE1F0;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:700;color:#0E4C7A;margin-bottom:12px;}
+  .bm-field{margin-bottom:11px;}
+  .bm-field .lb{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px;}
+  .bm-field .lb em{color:var(--danger);font-style:normal;margin-left:2px;}
+  .bm-field .lb .opt{font-weight:500;color:var(--ink-3);font-size:11px;margin-left:4px;}
+  .bm-target{display:flex;align-items:center;gap:8px;width:100%;height:44px;padding:0 11px;background:#fff;border:1px solid var(--control-border);border-radius:10px;font-family:inherit;font-size:13.5px;color:#8FA3B6;cursor:pointer;text-align:left;box-sizing:border-box;}
+  .bm-target.set{color:var(--brand-deep);font-weight:700;}
+  .bm-target .arw{margin-left:auto;color:#94A3B8;font-size:14px;}
+  .bm-target.err{border-color:#DBABA5;}
+  .bm-loc-btn{display:flex;align-items:center;gap:8px;width:100%;height:44px;padding:0 11px;background:#fff;border:1px solid var(--control-border);border-radius:10px;font-family:inherit;font-size:13.5px;color:#8FA3B6;cursor:pointer;text-align:left;box-sizing:border-box;}
+  .bm-loc-btn.set{background:#EAF6EF;border-color:#B9DFC9;color:#176041;font-weight:700;}
+  .bm-loc-btn .scan-ic{margin-left:auto;color:#8FA5BA;display:flex;}
+  .bm-loc-btn .scan-ic svg{width:17px;height:17px;}
+  .bm-wh-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+  .bm-wh-list button{display:flex;align-items:center;gap:8px;width:100%;height:42px;padding:0 11px;background:#fff;border:1px solid var(--control-border);border-radius:9px;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;}
+  .bm-wh-list button .tick{margin-left:auto;color:var(--brand);font-weight:800;display:none;}
+  .bm-wh-list button.on{border-color:var(--brand-2);background:var(--brand-tint);color:var(--brand-deep);}
+  .bm-wh-list button.on .tick{display:inline;}
+  .bm-sheet-btns{display:flex;gap:9px;margin-top:14px;}
+  .bm-sheet-btns .b{flex:1;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;white-space:nowrap;font-family:inherit;cursor:pointer;border:none;}
+  .bm-sheet-btns .b.g{background:#fff;color:var(--brand);border:1px solid #B7D2EA;}
+  .bm-sheet-btns .b.p{flex:1.7;background:var(--brand);color:#fff;}
+  .bm-sheet-btns .b.p:disabled{background:#E8EFF4;color:#5D7285;cursor:default;}
+  .bm-res-ic{width:44px;height:44px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:22px;font-weight:800;}
+  .bm-res-ic.warn{background:#FFF4D9;color:#B07400;}
+  .bm-res-t{font-size:15px;font-weight:800;text-align:center;color:var(--ink);margin-bottom:6px;}
+  .bm-res-d{font-size:12.5px;color:var(--ink-2);text-align:center;line-height:1.7;margin-bottom:12px;}
+  .bm-res-list{background:#F7FAFD;border-radius:10px;padding:8px 10px;margin-bottom:14px;max-height:180px;overflow:auto;}
+  .bm-res-list .r{display:flex;align-items:center;gap:8px;font-size:12px;padding:5px 0;border-top:1px solid var(--line-2);}
+  .bm-res-list .r:first-child{border-top:none;}
+  .bm-res-list .no{font-weight:700;font-variant-numeric:tabular-nums;}
+  .bm-res-list .why{margin-left:auto;color:var(--danger);font-weight:600;font-size:11px;}
   .list-row-heading{grid-area:1 / 2;min-width:0;overflow-wrap:anywhere;}
   .list-meta{grid-area:2 / 2;display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 5px;min-width:0;}
   .list-meta > span{flex:none;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
@@ -968,6 +1025,17 @@
       <div id="plMoveBody"></div>
     </div>
 
+    <!-- 批量移仓（扫单号 · 免打托） -->
+    <div class="screen" id="scr-batch-move">
+      <div class="scanbar">
+        <svg class="ui-icon ico" aria-hidden="true" focusable="false"><use href="#pda-icon-scan"/></svg>
+        <input class="input code" id="bmScan" placeholder="扫描或输入包裹单号" aria-label="扫描或输入包裹单号"
+          onkeydown="if(event.key==='Enter' && !event.isComposing)scanBatchMove()" autocomplete="off">
+        <button type="button" class="btn btn-primary btn-sm" onclick="scanBatchMove()">识别</button>
+      </div>
+      <div id="bmBody" style="flex:1 0 auto;display:flex;flex-direction:column;"></div>
+    </div>
+
     <!-- 查件 -->
     <div class="screen" id="scr-search">
       <div class="segmented search-modes" id="srModes" role="group" aria-label="查件类型">
@@ -1101,6 +1169,12 @@
   <div id="inPrepMask" class="prep-mask" onclick="if(event.target===this)closeInPrep()">
     <div id="inPrepSheet" onclick="event.stopPropagation()"></div>
   </div>
+  <div class="bm-sheet-mask" id="bmSheetMask" onclick="closeBatchMoveSheet()"></div>
+  <div class="bm-sheet" id="bmSheet" role="dialog" aria-label="确认发起移仓"></div>
+  <div class="modal-mask" id="bmExitMask" onclick="closeBatchMoveExit()"></div>
+  <div class="modal-box" id="bmExitPanel" role="dialog" aria-label="确认退出"></div>
+  <div class="modal-mask" id="bmResultMask"></div>
+  <div class="modal-box" id="bmResultPanel" role="dialog" aria-label="部分包裹移仓失败"></div>
   <div class="modal-mask" id="revokeMask" onclick="closeRevoke()"></div>
   <div class="modal-box" id="revokePanel" role="dialog" aria-label="撤回至在库"></div>
   <div class="modal-mask" id="scanLocMask" onclick="closeScanLoc()"></div>
@@ -1500,19 +1574,20 @@ function showScreen(name, focusScan = true) {
   var detailScreen = name === 'detail' || name === 'warehouse-record' || name === 'config' || printScreen;
   var toolScreen = name === 'pack' || name === 'pallet';
   var palletMoveScreen = name === 'pallet-move';
-  ['login', 'home', 'sign', 'in', 'ready', 'tools', 'pack', 'pallet', 'pallet-move', 'out', 'search', 'print', 'waybill-detail', 'detail', 'warehouse-record', 'config', 'me'].forEach(function (k) {
+  var batchMoveScreen = name === 'batch-move';
+  ['login', 'home', 'sign', 'in', 'ready', 'tools', 'pack', 'pallet', 'pallet-move', 'batch-move', 'out', 'search', 'print', 'waybill-detail', 'detail', 'warehouse-record', 'config', 'me'].forEach(function (k) {
     var el = $('scr-' + k);
     if (el) el.classList.toggle('active', k === name);
   });
   if (!detailScreen) {
-    var activeTab = toolScreen ? 'tools' : palletMoveScreen ? S.palletMove.origin : (name === 'ready' ? 'in' : name);
+    var activeTab = toolScreen ? 'tools' : palletMoveScreen ? S.palletMove.origin : (name === 'ready' || batchMoveScreen ? 'in' : name);
     $('tabbar').querySelectorAll('[data-tab]').forEach(function (t) {
       if (t.dataset.tab === activeTab) t.setAttribute('aria-current', 'page');
       else t.removeAttribute('aria-current');
     });
   }
   var backBtn = $('tbBack');
-  if (backBtn) backBtn.style.display = detailScreen || toolScreen || palletMoveScreen ? 'flex' : 'none';
+  if (backBtn) backBtn.style.display = detailScreen || toolScreen || palletMoveScreen || batchMoveScreen ? 'flex' : 'none';
   if (printScreen) $('tbPrint').setAttribute('aria-current', 'page');
   else $('tbPrint').removeAttribute('aria-current');
   $('screens').scrollTop = 0;
@@ -1529,6 +1604,7 @@ function showScreen(name, focusScan = true) {
     pack: ['装箱入库', '扫箱号 → 整箱落位'],
     pallet: ['装托管理', '扫托ID → 绑定包裹'],
     'pallet-move': palletMoveScreen ? PALLET_OPERATIONS[S.palletMove.origin].header : null,
+    'batch-move': ['批量移仓', '扫单号 · 免打托移仓'],
     out: ['移仓', '扫包裹 · 选择目的仓'],
     search: ['扫码查件', '位置 / 状态 / 轨迹'],
     print: ['打印面单', '扫码打印'],
@@ -1545,7 +1621,7 @@ function showScreen(name, focusScan = true) {
   if (!focusScan) return;
   screenFocusTimer = setTimeout(function () {
     if (S.page !== name) return;
-    var f = { sign: 'signScan', in: 'inScan', pack: 'pkScan', pallet: 'plScan', 'pallet-move': 'plMoveScan', out: 'outScan', search: 'srScan', print: 'printScan' }[name];
+    var f = { sign: 'signScan', in: 'inScan', pack: 'pkScan', pallet: 'plScan', 'pallet-move': 'plMoveScan', 'batch-move': 'bmScan', out: 'outScan', search: 'srScan', print: 'printScan' }[name];
     var el = name === 'sign' && S.user.locMode === 'custom' && !S.signLoc.trim()
       ? $('signLoc') : (f ? $(f) : null);
     if (el) el.focus();
@@ -1754,7 +1830,8 @@ function renderIn() {
   }).join('');
   b.innerHTML = prepTabsHtml() + prepSubTabsHtml('<select class="input sub-filter" id="inTypeFilter" aria-label="入库类型" onchange="inTypeSwitch(this.value)">' + typeOptions + '</select>')
     + '<div class="card">'
-    + listCardHeading(IC.box, fullRange ? '本仓在库' : '今日入库', list.length, palletMoveButton('in'))
+    + listCardHeading(IC.box, fullRange ? '本仓在库' : '今日入库', list.length,
+        '<span class="in-batch-ops"><button type="button" class="btn btn-ghost btn-sm batch" onclick="openBatchMove()">批量移仓</button>' + palletMoveButton('in') + '</span>')
     + '<div class="plist">' + (rows || '<div class="pallet-empty">' + emptyMessage + '</div>') + '</div>'
     + '</div>';
 }
@@ -2289,6 +2366,13 @@ function confirmScanLoc() {
     focusPrepScan(30);
     return;
   }
+  if (ctx === 'batchmove') {
+    if (!S.batchMoveTarget) S.batchMoveTarget = { wh: '', loc: '' };
+    S.batchMoveTarget.loc = v;
+    renderBatchMoveSheet();
+    toast('目标货位：' + v, 'ok');
+    return;
+  }
   var inp = $('prepNewLoc'); if (inp) inp.value = v;
   prepLocInput(v);
   toast('已扫描货位 ' + v, 'ok');
@@ -2417,6 +2501,7 @@ function goBack() {
   if (S.page === 'print') { backFromPrint(); return; }
   if (S.page === 'warehouse-record') { closeWarehouseRecord(); return; }
   if (S.page === 'pallet-move') { go(S.palletMove.origin); return; }
+  if (S.page === 'batch-move') { requestBatchMoveExit(); return; }
   if (S.page === 'pack') {
     if (S.packView === 'op') backPackList();
     else go('tools');
@@ -3246,7 +3331,7 @@ function removePalletPhoto(i) {
 /* ==================== 整托移仓与退回 ==================== */
 var PALLET_OPERATIONS = {
   in: {
-    header: ['托盘转移', '扫托ID · 整托移仓'], batchLabel: '托盘转运', submitLabel: '发起移仓',
+    header: ['托盘转运', '扫托ID · 整托移仓'], batchLabel: '托盘转运', submitLabel: '发起移仓',
     queueTitle: '待转移托盘', quickLabel: '本仓在库：', emptyHint: '请扫描或输入本仓在库的托ID。',
     invalidHint: '托内包裹须全部在本仓在库，才能整托移仓',
     emptyTrayHint: '空托盘无法移仓', staleState: '在库', opener: 'openWhSheet()', close: closeWhSheet, buttonStyle: 'btn-primary'
@@ -3386,6 +3471,247 @@ function queuedPalletPackages() {
     return null;
   }
   return entries.flatMap(function (entry) { return entry.packages; });
+}
+
+
+/* ==================== 批量移仓（扫单号 · 免打托） ==================== */
+var BM_WAREHOUSES = ['华南中心仓', '华东中心仓', '华北中心仓', '义乌中心仓'];
+function batchMoveList() {
+  return Array.isArray(S.batchMove) ? S.batchMove : [];
+}
+function openBatchMove() {
+  S.batchMove = [];
+  S.batchMoveTarget = { wh: '', loc: '' };
+  S.batchMoveFail = {};
+  var el = $('bmScan'); if (el) el.value = '';
+  go('batch-move');
+  renderBatchMove();
+}
+function renderBatchMove() {
+  var b = $('bmBody'); if (!b) return;
+  var list = batchMoveList();
+  var fails = S.batchMoveFail || {};
+  var rows = list.map(function (item, i) {
+    var pk = item.pkg;
+    var t = inboundTypeFor(pk);
+    var tone = PREP_TONE[t] || 'muted';
+    var cls = tone === 'ok' ? 'ok' : (tone === 'warn' ? 'warn' : tone === 'info' ? 'info' : '');
+    var fail = fails[pk.no];
+    return '<div class="bm-row">'
+      + '<div class="bm-main"><div class="bm-no">' + escapeRecordText(pk.no) + '</div>'
+      + '<div class="bm-meta"><span class="tag ' + (cls || 'muted') + '" style="font-size:10.5px;padding:1px 5px;">' + escapeRecordText(pk.type || '散包') + '</span>'
+      + packageListFieldTag(pk.loc, '货位') + '</div>'
+      + (fail ? '<div class="bm-err">失败原因：' + escapeRecordText(fail) + '</div>' : '')
+      + '</div>'
+      + '<button type="button" class="bm-x" aria-label="移出 ' + escapeRecordText(pk.no) + '" onclick="removeBatchMove(' + i + ')">×</button>'
+      + '</div>';
+  }).join('');
+  var empty = list.length === 0;
+  b.innerHTML = '<div class="card" style="margin-bottom:0;">'
+    + '<div class="card-hd list-card-hd" style="margin-bottom:8px;"><span class="lead-ic">' + IC.box + '</span>'
+    + '<span class="ttl">待移仓包裹</span><span class="count-pill" aria-live="polite">' + list.length + ' 件</span></div>'
+    + '<div>' + (empty
+        ? '<div class="bm-empty"><div class="t1">请扫描或输入本仓在库的包裹单号。</div><div class="t2">扫入的包裹会出现在这里，最新扫入排在最上面</div></div>'
+        : rows) + '</div>'
+    + '</div>'
+    + '<div class="bm-actions"><button type="button" class="btn btn-primary btn-lg btn-block" onclick="openBatchMoveSheet()"'
+    + (empty ? ' disabled' : '') + '>' + (empty ? '发起移仓' : '发起移仓（' + list.length + ' 件）') + '</button></div>';
+}
+function scanBatchMove(noArg) {
+  var scan = $('bmScan');
+  var no = (noArg || scan.value || '').trim();
+  if (!no) { toast('请扫描或输入包裹单号', 'err'); return; }
+  var p = findPkg(no);
+  if (!p) {
+    toast('单号不存在，请核对后重扫', 'err');
+    buzz(100); scan.focus(); scan.select();
+    return;
+  }
+  if (p.st === '待发货') {
+    toast('该单号已在待发货，不可移仓', 'err');
+    buzz(100); scan.focus(); scan.select();
+    return;
+  }
+  if (p.wh !== S.user.wh) {
+    toast('该单号不属于当前仓库', 'err');
+    buzz(100); scan.focus(); scan.select();
+    return;
+  }
+  if (p.st !== '已入库') {
+    toast('该单号当前状态为「' + p.st + '」，不可移仓', 'err');
+    buzz(100); scan.focus(); scan.select();
+    return;
+  }
+  var list = batchMoveList();
+  if (list.some(function (x) { return x.pkg.no === p.no; })) {
+    toast('该单号已在待移仓列表中', 'err');
+    buzz(80); scan.value = ''; scan.focus();
+    return;
+  }
+  list.unshift({ pkg: p });
+  scan.value = '';
+  renderBatchMove();
+  scan.focus();
+  buzz(25);
+  toast('已加入：' + p.no, 'ok');
+}
+function removeBatchMove(i) {
+  var list = batchMoveList();
+  if (i < 0 || i >= list.length) return;
+  var no = list[i].pkg.no;
+  list.splice(i, 1);
+  if (S.batchMoveFail) delete S.batchMoveFail[no];
+  renderBatchMove();
+  var scan = $('bmScan'); if (scan) scan.focus();
+}
+/* ---- 退出确认 ---- */
+function requestBatchMoveExit() {
+  var list = batchMoveList();
+  if (!list.length) { go('in'); return; }
+  S.batchMoveExitN = list.length;
+  $('bmExitPanel').innerHTML =
+    '<div class="bm-res-t">确认退出？</div>'
+    + '<div class="bm-res-d">当前有 ' + list.length + ' 件包裹尚未发起移仓，退出后列表将清空。</div>'
+    + '<div class="bm-sheet-btns"><button type="button" class="b g" onclick="closeBatchMoveExit()">确认退出</button>'
+    + '<button type="button" class="b p" onclick="closeBatchMoveExit()">继续扫码</button></div>';
+  $('bmExitMask').classList.add('show');
+  $('bmExitPanel').classList.add('show');
+  // 左=确认退出（次按钮），右=继续扫码（主按钮）
+  $('bmExitPanel').querySelectorAll('.b')[0].onclick = function () { closeBatchMoveExit(); S.batchMove = []; go('in'); };
+  $('bmExitPanel').querySelectorAll('.b')[1].onclick = function () { closeBatchMoveExit(); var el = $('bmScan'); if (el) el.focus(); };
+}
+function closeBatchMoveExit() {
+  $('bmExitMask').classList.remove('show');
+  $('bmExitPanel').classList.remove('show');
+}
+/* ---- 确认发起移仓 底部抽屉 ---- */
+function openBatchMoveSheet() {
+  var list = batchMoveList();
+  if (!list.length) { toast('请先扫描要移仓的包裹', 'err'); return; }
+  if (!S.batchMoveTarget) S.batchMoveTarget = { wh: '', loc: '' };
+  S.batchMoveWhOpen = false;
+  renderBatchMoveSheet();
+  $('bmSheetMask').classList.add('show');
+  $('bmSheet').classList.add('show');
+}
+function closeBatchMoveSheet() {
+  $('bmSheetMask').classList.remove('show');
+  $('bmSheet').classList.remove('show');
+  S.batchMoveWhOpen = false;
+  if (S.page === 'batch-move') { var el = $('bmScan'); if (el) el.focus(); }
+}
+function renderBatchMoveSheet(submitting) {
+  var list = batchMoveList();
+  var t = S.batchMoveTarget || { wh: '', loc: '' };
+  var open = !!S.batchMoveWhOpen;
+  var whRows = BM_WAREHOUSES.map(function (w) {
+    var on = t.wh === w;
+    return '<button type="button" class="' + (on ? 'on' : '') + '" onclick="pickBatchMoveWh(\'' + w + '\')"><span>' + w + '</span><span class="tick">✓</span></button>';
+  }).join('');
+  $('bmSheet').innerHTML =
+    '<div class="bm-hd"><span class="t">确认发起移仓</span><button type="button" class="x" onclick="closeBatchMoveSheet()">×</button></div>'
+    + '<div class="bm-sum">本次共 ' + list.length + ' 件包裹 · 免打托</div>'
+    + '<div class="bm-field"><label class="lb">目标仓<em>*</em></label>'
+    + '<button type="button" class="bm-target' + (t.wh ? ' set' : '') + '" id="bmWhBtn" onclick="toggleBatchMoveWh()">'
+    + (t.wh ? escapeRecordText(t.wh) : '请选择目标仓库') + '<span class="arw">' + (open ? '▴' : '▾') + '</span></button>'
+    + (open ? '<div class="bm-wh-list" id="bmWhList">' + whRows + '</div>' : '')
+    + '</div>'
+    + '<div class="bm-field"><label class="lb">目标货位<span class="opt">选填</span></label>'
+    + '<button type="button" class="bm-loc-btn' + (t.loc ? ' set' : '') + '" id="bmLocBtn" onclick="openBatchMoveLocScan()">'
+    + (t.loc ? '✓ 目标货位：' + escapeRecordText(t.loc) : '选择或扫描目标货位（不填按目标仓默认规则落位）')
+    + '<span class="scan-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></span></button>'
+    + '</div>'
+    + '<div class="bm-sheet-btns"><button type="button" class="b g" onclick="closeBatchMoveSheet()">取消</button>'
+    + '<button type="button" class="b p" id="bmSubmitBtn" onclick="submitBatchMove()" ' + (t.wh && !submitting ? '' : 'disabled') + '>' + (submitting ? '提交中…' : '确认移仓') + '</button></div>';
+}
+function toggleBatchMoveWh() { S.batchMoveWhOpen = !S.batchMoveWhOpen; renderBatchMoveSheet(); }
+function pickBatchMoveWh(w) {
+  S.batchMoveTarget.wh = w;
+  S.batchMoveWhOpen = false;
+  renderBatchMoveSheet();
+}
+function openBatchMoveLocScan() {
+  S_scanLocCtx = 'batchmove';
+  var vals = ['B-02-03', 'B-02-01', 'C-01-05'];
+  var q = $('scanLocQuick');
+  if (q) q.innerHTML = vals.map(function (v) { return '<button type="button" class="qloc" onclick="pickScanLoc(\'' + v + '\')">' + v + '</button>'; }).join('');
+  var inp = $('scanLocInput'); if (inp) inp.value = S.batchMoveTarget.loc || '';
+  syncScanLocClear();
+  $('scanLocMask').classList.add('show');
+  $('scanLocPanel').classList.add('show');
+  $('scanLocPanel').style.cssText = 'display:block;opacity:1;z-index:45;transform:translate(-50%,-50%);pointer-events:auto;';
+  var _clr = $('scanLocClear'); if (_clr) _clr.style.display = 'none';
+  setTimeout(function () { var i2 = $('scanLocInput'); if (i2) i2.focus(); }, 80);
+  buzz(20);
+}
+/* ---- 提交（含提交中、全部成功、部分失败） ---- */
+function submitBatchMove() {
+  var list = batchMoveList();
+  var t = S.batchMoveTarget || { wh: '', loc: '' };
+  if (!t.wh) { toast('请先选择目标仓库', 'err'); return; }
+  if (S.batchMoveSubmitting) return;
+  S.batchMoveSubmitting = true;
+  renderBatchMoveSheet(true);
+  setTimeout(function () {
+    S.batchMoveSubmitting = false;
+    var time = nowStr();
+    var okCount = 0;
+    var fails = [];
+    var moveNo = 'MY' + time.slice(0, 10).replace(/-/g, '') + ('00' + (1 + (PKGS.filter(function (p) { return p.moveSrc === 'batch-move'; }).length % 99))).slice(-3);
+    list.forEach(function (item) {
+      var p = item.pkg;
+      // 模拟异常：扫入后状态被别处改变（已转待发货）
+      if (p.st !== '已入库' || p.wh !== S.user.wh) {
+        fails.push({ pkg: p, why: p.st === '待发货' ? '已被转待发货' : '状态已变更' });
+        return;
+      }
+      p.st = '移仓中';
+      p.fromWh = S.user.wh;
+      p.toWh = t.wh;
+      p.moveNo = moveNo;
+      p.moveSrc = 'batch-move';
+      p.tm = time;
+      if (t.loc) p.loc = t.loc;
+      p.trace.unshift([time, S.user.wh, '批量移仓（免打托）', '前往 ' + t.wh + (t.loc ? ' · 货位 ' + t.loc : '') + '，操作人 ' + S.user.name]);
+      okCount++;
+    });
+    saveProtoState();
+    if (!fails.length) {
+      closeBatchMoveSheet();
+      S.batchMove = [];
+      S.batchMoveFail = {};
+      toast('已发起移仓 ' + okCount + ' 件', 'ok');
+      go('in');
+      if (typeof renderIn === 'function') { renderIn(); syncPrepDock(); }
+      return;
+    }
+    // 部分失败：成功的移出列表，失败的保留并标记原因
+    var failMap = {};
+    fails.forEach(function (f) { failMap[f.pkg.no] = f.why; });
+    S.batchMoveFail = failMap;
+    S.batchMove = list.filter(function (x) { return failMap[x.pkg.no]; });
+    closeBatchMoveSheet();
+    renderBatchMove();
+    showBatchMoveResult(okCount, fails);
+  }, 700);
+}
+function showBatchMoveResult(okCount, fails) {
+  var rows = fails.map(function (f) {
+    return '<div class="r"><span class="no">' + escapeRecordText(f.pkg.no) + '</span><span class="why">' + escapeRecordText(f.why) + '</span></div>';
+  }).join('');
+  $('bmResultPanel').innerHTML =
+    '<div class="bm-res-ic warn">!</div>'
+    + '<div class="bm-res-t">部分包裹移仓失败</div>'
+    + '<div class="bm-res-d">成功 ' + okCount + ' 件，失败 ' + fails.length + ' 件（请检查以下包裹状态）</div>'
+    + '<div class="bm-res-list">' + rows + '</div>'
+    + '<div class="bm-sheet-btns"><button type="button" class="b p" style="flex:1;" onclick="closeBatchMoveResult()">我知道了</button></div>';
+  $('bmResultMask').classList.add('show');
+  $('bmResultPanel').classList.add('show');
+}
+function closeBatchMoveResult() {
+  $('bmResultMask').classList.remove('show');
+  $('bmResultPanel').classList.remove('show');
+  if (S.page === 'batch-move') { var el = $('bmScan'); if (el) el.focus(); }
 }
 
 /* ==================== 签收 ==================== */
