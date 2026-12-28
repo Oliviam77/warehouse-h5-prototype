@@ -1763,7 +1763,7 @@ function syncInScanMode(focus) {
   if (!bar || !inp || !btn) return;
   var isPrep = S.inTab === 'prep' && S.inView === 'list';
   bar.classList.toggle('mode-prep', isPrep);
-  inp.placeholder = isPrep ? '扫描在库包裹单号，直接转为待发货' : '扫描或输入包裹单号';
+  inp.placeholder = isPrep ? '扫描在库单号，直接转待发货' : '扫描或输入包裹单号';
   inp.setAttribute('aria-label', inp.placeholder);
   btn.textContent = isPrep ? '转待发货' : '识别';
   if (focus) focusPrepScan(70);
