@@ -1854,8 +1854,7 @@ function setPrepLocMode(uni) {
   S.prepUniform = !!uni;
   if (!uni) S.prepUniformLoc = '';
   renderIn();
-  if (uni && !(S.prepUniformLoc || '').trim()) openPrepUniformScan();
-  else focusPrepScan(30);
+  focusPrepScan(30);
 }
 function editPrepUniformLoc() {
   openPrepUniformScan();
