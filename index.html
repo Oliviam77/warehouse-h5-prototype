@@ -518,9 +518,9 @@
   .list-meta:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px;border-radius:3px;}
   .list-field-tag{display:inline-block;padding:1px 5px;border-radius:5px;background:#EAF3FA;font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap;}
   .list-field-tag.list-transfer-number{background:#D7E4ED;color:var(--brand);}
-  .sub-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;border-bottom:1px solid var(--line-2);}
-  .sub-tabs{display:flex;align-items:center;gap:18px;padding:0;}
-  .sub-tabs-row .sub-filter{flex:none;width:112px;height:30px;padding:0 8px;margin-bottom:-1px;border-radius:8px;font-size:12px;background:#fff;color:var(--brand-deep);box-sizing:border-box;}
+  .sub-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;}
+  .sub-tabs-row .sub-filter{flex:none;width:112px;height:30px;padding:0 8px;border-radius:8px;font-size:12px;background:#fff;color:var(--brand-deep);box-sizing:border-box;}
+  #inSubTabs .range-chip{height:30px;box-sizing:border-box;padding:0 10px;}
   .sub-tab{appearance:none;border:none;background:transparent;padding:6px 0 9px;margin-bottom:-1px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--ink-3);cursor:pointer;border-bottom:2px solid transparent;}
   .sub-tab.on{color:var(--brand);font-weight:700;border-bottom-color:var(--brand);}
   .inbound-filter{display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:10px;}
@@ -1731,13 +1731,24 @@ function prepTabsHtml() {
     + '<button class="' + (S.inTab === 'prep' ? 'on' : '') + '" onclick="gotoPrepTab()">待发货' + (prepCount() ? '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;margin-left:4px;padding:0 4px;border-radius:999px;background:#0E4C7A;color:#fff;font-size:10px;line-height:1;">' + prepCount() + '</span>' : '') + '</button>'
     + '</div>';
 }
-function prepSubTabsHtml(typeSelect) {
-  function b(t, on, label) {
-    return '<button type="button" class="sub-tab' + (on ? ' on' : '') + '" onclick="inTabSwitch(\'' + t + '\')">' + label + '</button>';
+function inStockCounts() {
+  var u = S.user; if (!u) return { today: 0, all: 0 };
+  var all = PKGS.filter(function (p) { return p.st === '已入库' && p.wh === u.wh; });
+  var today = all.filter(function (p) { return isToday(p.tm); });
+  if (S.inType !== 'all') {
+    all = all.filter(function (p) { return inboundTypeFor(p) === S.inType; });
+    today = today.filter(function (p) { return inboundTypeFor(p) === S.inType; });
   }
-  return '<div class="sub-tabs-row"><div class="sub-tabs" id="inSubTabs">'
-    + b('today', S.inTab === 'today', '今日入库')
-    + b('all', S.inTab === 'all', '全部在库')
+  return { today: today.length, all: all.length };
+}
+function prepSubTabsHtml(typeSelect) {
+  var c = inStockCounts();
+  function chip(t, on, label, n) {
+    return '<span class="range-chip' + (on ? ' on' : '') + '" role="button" tabindex="0" onclick="inTabSwitch(\'' + t + '\')">' + label + ' ' + n + '</span>';
+  }
+  return '<div class="sub-tabs-row"><div class="fchips" id="inSubTabs" style="margin-bottom:0;flex-wrap:nowrap;">'
+    + chip('today', S.inTab === 'today', '今日入库', c.today)
+    + chip('all', S.inTab === 'all', '全部在库', c.all)
     + '</div>' + (typeSelect || '') + '</div>';
 }
 function prepChipHtml() {
