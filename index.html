@@ -518,6 +518,32 @@
   .list-meta:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px;border-radius:3px;}
   .list-field-tag{display:inline-block;padding:1px 5px;border-radius:5px;background:#EAF3FA;font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap;}
   .list-field-tag.list-transfer-number{background:#D7E4ED;color:var(--brand);}
+  /* 待发货 · 扫码条 */
+  .scanbar.mode-prep{border-color:#0E7C3A;}
+  .scanbar.mode-prep .ico{color:#0E7C3A;}
+  .scanbar.mode-prep .btn{background:#0E7C3A;}
+  .scanbar.mode-prep:focus-within{box-shadow:0 3px 16px rgba(14,124,58,.22);}
+  .scanbar.mode-prep #inScan{font-size:13.5px;}
+  /* 待发货 · 货位模式切换条 */
+  .locmode-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap;}
+  .locmode-bar .lm-label{font-size:11px;color:var(--ink-3);flex:none;}
+  .lm-seg{display:inline-flex;gap:2px;padding:2px;background:var(--control-tint);border:1px solid var(--control-border);border-radius:9px;flex:none;}
+  .lm-seg button{appearance:none;border:none;background:transparent;height:28px;padding:0 10px;border-radius:7px;font-family:inherit;font-size:12px;font-weight:600;color:var(--control-text);cursor:pointer;white-space:nowrap;}
+  .lm-seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 2px rgba(18,69,107,.10);}
+  .lm-loc{display:inline-flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;height:32px;padding:0 6px 0 10px;background:#fff;border:1px solid var(--control-border);border-radius:8px;box-sizing:border-box;}
+  .lm-loc input{flex:1 1 auto;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:12.5px;color:var(--brand-deep);height:24px;padding:0;}
+  .lm-loc input::placeholder{color:#9AA9B8;}
+  .lm-loc button{flex:none;width:28px;height:28px;border-radius:7px;border:1px solid var(--control-border);background:var(--brand-tint);display:grid;place-items:center;cursor:pointer;color:var(--brand);padding:0;}
+  .lm-loc button svg{width:16px;height:16px;}
+  .lm-tip{width:100%;font-size:10.5px;color:var(--ink-3);line-height:1.5;}
+  /* 待发货 · 扫码结果条 */
+  .prep-scan-result{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:12px;}
+  .prep-scan-result.err{border-color:#EACBC7;background:#FFF8F7;color:var(--danger);}
+  .prep-scan-result.ok{border-color:#BFE6CF;background:#F2FBF6;color:#176041;}
+  .prep-scan-result .ic{flex:none;font-weight:800;}
+  .prep-scan-result .msg{flex:1 1 auto;min-width:0;line-height:1.45;font-weight:600;}
+  .prep-scan-result .btn{flex:none;height:28px;font-size:11.5px;padding:0 9px;border-radius:7px;}
+  .pl-item.prep-hl{background:#FFF8E6;border-radius:8px;box-shadow:0 0 0 2px #F3D27A inset;}
   .sub-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;}
   .sub-tabs-row .sub-filter{flex:none;width:132px;height:28px;padding:0 10px;border-radius:8px;font-size:12.5px;background:#fff;color:var(--brand-deep);box-sizing:border-box;}
   #inSubTabs .range-chip{min-height:28px;height:auto;box-sizing:border-box;}
@@ -846,10 +872,10 @@
 
     <!-- 入库 -->
     <div class="screen" id="scr-in">
-      <div class="scanbar">
+      <div class="scanbar" id="inScanBar">
         <svg class="ui-icon ico" aria-hidden="true" focusable="false"><use href="#pda-icon-scan"/></svg>
-        <input class="input code" id="inScan" placeholder="扫描或输入包裹单号" onkeydown="if(event.key==='Enter')scanIn()" autocomplete="off">
-        <button class="btn btn-primary btn-sm" onclick="scanIn()">识别</button>
+        <input class="input code" id="inScan" placeholder="扫描或输入包裹单号" onkeydown="if(event.key==='Enter' && !event.isComposing)scanIn()" autocomplete="off">
+        <button class="btn btn-primary btn-sm" id="inScanBtn" onclick="scanIn()">识别</button>
       </div>
       <div id="inBody"></div>
       <div id="prepPickDock"></div>
@@ -1380,7 +1406,7 @@ var SEED_SIGNED = [
   { no: '332855122', wh: '青源仓', loc: 'B-01-02', tm: _D1 + ' 16:20:00', mv: 'MY20261118006', type: '散包', palletId: palletIdForPackage('332855122') }
 ];
 
-var S = { user: null, page: 'login', prepPick: {}, prepKeepLoc: true, prepNewLoc: '', inPkg: null, outPkgs: [], srMode: 'package', srResult: null, pkBox: null, signedLog: SEED_SIGNED.slice(), inLog: [], lastIn: null, dtPkg: null, warehouseRecord: null, prevPage: 'in', pickedIn: {}, signLoc: '',
+var S = { user: null, page: 'login', prepPick: {}, prepKeepLoc: true, prepNewLoc: '', prepUniform: false, prepUniformLoc: '', prepHl: '', prepScanMsg: null, inPkg: null, outPkgs: [], srMode: 'package', srResult: null, pkBox: null, signedLog: SEED_SIGNED.slice(), inLog: [], lastIn: null, dtPkg: null, warehouseRecord: null, prevPage: 'in', pickedIn: {}, signLoc: '',
   inView: 'list', packView: 'list', outView: 'list', inTab: 'today', inType: 'all', packTab: 'today', palletTab: 'today', activePallet: null, palletMove: null, outTab: 'moving', outBackNo: '', outTransit: null, signTab: 'wait', signRange: 'today', stats: { in: 0, out: 0, sign: 0 } };
 function $(id) { return document.getElementById(id); }
 function nowStr() {
@@ -1536,7 +1562,7 @@ function go(name) {
   if (name === 'home') renderHome();
   if (name === 'me') renderMe();
   if (name === 'sign') { S.pickedIn = {}; $('signScan').value = ''; renderSign(); }
-  if (name === 'in') { S.inPkg = null; S.inView = 'list'; renderIn(); syncPrepDock(); }
+  if (name === 'in') { S.inPkg = null; S.inView = 'list'; renderIn(); syncPrepDock(); syncInScanMode(false); }
   if (name === 'ready') { S.prepPick = {}; renderReady(); }
   if (name === 'pack') { backPackList(); }
   if (name === 'pallet') { backPalletList(); }
@@ -1668,10 +1694,11 @@ function renderIn() {
 
   /* ---- 待发货页签：显示已改为待发货的包裹 ---- */
   if (S.inTab === 'prep') {
-    b.innerHTML = prepTabsHtml() + prepReadyListHtml();
+    b.innerHTML = prepTabsHtml() + prepLocModeHtml() + prepScanResultHtml() + prepReadyListHtml();
     syncPrepDock();
     $('tbTitle').textContent = '库存';
     $('tbSub').textContent = u.wh;
+    syncInScanMode(false);
     return;
   }
 
@@ -1693,6 +1720,7 @@ function renderIn() {
     ? (fullRange ? '本仓暂无在库包裹' : '今日还没有入库记录')
     : '暂无' + INBOUND_TYPES[S.inType] + '记录';
 
+  syncInScanMode(false);
   var pickOn = S.inTab === 'all';
   var allSelCnt = pickOn ? list.filter(function (e) { return S.prepPick[e.pkg.no]; }).length : 0;
   var allSelOn = pickOn && list.length > 0 && allSelCnt === list.length;
@@ -1716,7 +1744,30 @@ function renderIn() {
     + '<div class="plist">' + (rows || '<div class="pallet-empty">' + emptyMessage + '</div>') + '</div>'
     + '</div>';
 }
-function inTabSwitch(t) { S.inTab = t; renderIn(); syncPrepDock(); }
+function inTabSwitch(t) {
+  if (t === 'prep' && S.inTab !== 'prep') { S.prepScanMsg = null; S.prepHl = ''; }
+  S.inTab = t; renderIn(); syncPrepDock();
+  if (t === 'prep' && S.inView === 'list') focusPrepScan(70);
+}
+function focusPrepScan(delay) {
+  clearTimeout(window.__prepFocusT);
+  window.__prepFocusT = setTimeout(function () {
+    if (S.page !== 'in' || S.inTab !== 'prep') return;
+    var el = $('inScan');
+    if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+  }, delay || 0);
+}
+/* 顶部扫码框随 Tab 切换模式：入库=识别入库单号；待发货=扫描在库包裹直接转待发货 */
+function syncInScanMode(focus) {
+  var bar = $('inScanBar'), inp = $('inScan'), btn = $('inScanBtn');
+  if (!bar || !inp || !btn) return;
+  var isPrep = S.inTab === 'prep' && S.inView === 'list';
+  bar.classList.toggle('mode-prep', isPrep);
+  inp.placeholder = isPrep ? '扫描在库包裹单号，直接转为待发货' : '扫描或输入包裹单号';
+  inp.setAttribute('aria-label', inp.placeholder);
+  btn.textContent = isPrep ? '转待发货' : '识别';
+  if (focus) focusPrepScan(70);
+}
 
 /* ==================== 待发货（入库 · 改为待发货） ==================== */
 var PREP_TONE = { scan: 'info', transfer: 'ok', return: 'warn' };
@@ -1761,15 +1812,122 @@ function prepChipHtml() {
     + '<span style="font-size:13px;color:' + (n ? '#0E4C7A' : '#7A8FA5') + ';margin-left:1px;">›</span></button>';
 }
 function gotoPrepTab() {
+  if (S.inTab !== 'prep') { S.prepScanMsg = null; S.prepHl = ''; }
   S.inTab = 'prep';
   renderIn();
   syncPrepDock();
+  focusPrepScan(70);
 }
 function inboundTypeHtml(p) {
   var t = inboundTypeFor(p);
   var tone = PREP_TONE[t] || 'muted';
   var cls = tone === 'ok' ? 'ok' : (tone === 'warn' ? 'warn' : tone === 'info' ? 'info' : '');
   return '<span class="tag ' + (cls || 'muted') + '">' + INBOUND_TYPES[t] + '</span>';
+}
+function prepLocModeHtml() {
+  var uni = !!S.prepUniform;
+  return '<div class="locmode-bar" id="prepLocMode">'
+    + '<span class="lm-label">货位</span>'
+    + '<span class="lm-seg">'
+    + '<button type="button" class="' + (uni ? '' : 'on') + '" onclick="setPrepLocMode(false)">沿用原货位</button>'
+    + '<button type="button" class="' + (uni ? 'on' : '') + '" onclick="setPrepLocMode(true)">统一新货位</button>'
+    + '</span>'
+    + (uni
+      ? '<span class="lm-loc"><input id="prepUniformLoc" value="' + escapeRecordText(S.prepUniformLoc || '') + '" placeholder="输入或扫描新货位，如 B-02-03" autocomplete="off" oninput="prepUniformLocInput(this)">'
+        + '<button type="button" onclick="openPrepUniformScan()" title="扫描货位" aria-label="扫描货位"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></button></span>'
+      : '')
+    + '<span class="lm-tip">' + (uni ? '后续连续扫描的在库包裹将统一改为该新货位' : '扫描在库包裹后保留原货位，不改变货位') + '</span>'
+    + '</div>';
+}
+function setPrepLocMode(uni) {
+  S.prepUniform = !!uni;
+  if (!uni) S.prepUniformLoc = '';
+  renderIn();
+  if (uni) { var el = $('prepUniformLoc'); if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } } }
+  else focusPrepScan(30);
+}
+function prepUniformLocInput(el) {
+  S.prepUniformLoc = (el.value || '').toUpperCase();
+  if (el.value !== S.prepUniformLoc) el.value = S.prepUniformLoc;
+}
+function openPrepUniformScan() {
+  S_scanLocCtx = 'uniform';
+  var vals = ['B-02-03', 'B-02-01', 'C-01-05'];
+  var q = $('scanLocQuick');
+  if (q) q.innerHTML = vals.map(function (v) { return '<button type="button" class="qloc" onclick="pickScanLoc(\'' + v + '\')">' + v + '</button>'; }).join('');
+  var inp = $('scanLocInput'); if (inp) inp.value = '';
+  $('scanLocMask').classList.add('show');
+  $('scanLocPanel').classList.add('show');
+  $('scanLocPanel').style.cssText = 'display:block;opacity:1;z-index:45;transform:translate(-50%,-50%);pointer-events:auto;';
+  setTimeout(function () { var i2 = $('scanLocInput'); if (i2) i2.focus(); }, 80);
+  buzz(20);
+}
+function prepScanResultHtml() {
+  var m = S.prepScanMsg;
+  if (!m || S.inTab !== 'prep') return '';
+  return '<div class="prep-scan-result ' + (m.kind === 'ok' ? 'ok' : 'err') + '" id="prepScanResult">'
+    + '<span class="ic">' + (m.kind === 'ok' ? '✓' : '!') + '</span>'
+    + '<span class="msg">' + escapeRecordText(m.text) + '</span>'
+    + (m.action ? '<button type="button" class="btn btn-ghost" onclick="' + m.action.onclick + '">' + escapeRecordText(m.action.label) + '</button>' : '')
+    + '<button type="button" class="btn btn-ghost" onclick="closePrepScanMsg()">关闭</button>'
+    + '</div>';
+}
+function closePrepScanMsg() {
+  S.prepScanMsg = null; S.prepHl = '';
+  renderIn();
+  focusPrepScan(30);
+}
+/* 待发货 Tab 下顶部扫码框提交：在库包裹直接转待发货（按货位模式处理货位），并做状态准入校验 */
+function scanPrepInStock() {
+  var scan = $('inScan');
+  var no = (scan.value || '').trim();
+  if (!no) { toast('请扫描或输入包裹单号', 'err'); return; }
+  var p = findPkg(no);
+  if (!p) {
+    S.prepScanMsg = { kind: 'err', text: '未找到该包裹：' + no };
+    S.prepHl = '';
+    renderIn(); focusPrepScan(30); buzz(40);
+    return;
+  }
+  if (p.st === '待发货') {
+    S.prepScanMsg = { kind: 'err', text: '已在待发货列表中：' + p.no };
+    S.prepHl = p.no;
+    scan.value = '';
+    renderIn(); focusPrepScan(30); buzz(40);
+    var row = document.querySelector('#inBody .pl-item.prep-hl');
+    if (row && row.scrollIntoView) { try { row.scrollIntoView({ block: 'center' }); } catch (e) { row.scrollIntoView(); } }
+    return;
+  }
+  if (p.st !== '已入库' || p.wh !== S.user.wh) {
+    S.prepScanMsg = { kind: 'err', text: '该包裹尚未入库，请先切到「入库」完成入库（当前状态：' + p.st + '）' };
+    S.prepHl = '';
+    renderIn(); focusPrepScan(30); buzz(40);
+    return;
+  }
+  var uni = !!S.prepUniform;
+  var newLoc = (S.prepUniformLoc || '').trim().toUpperCase();
+  if (uni && !newLoc) {
+    S.prepScanMsg = { kind: 'err', text: '请先填写或扫描统一新货位，再扫描在库包裹' };
+    renderIn();
+    var el = $('prepUniformLoc'); if (el) { try { el.focus({ preventScroll: true }); } catch (e2) { el.focus(); } }
+    buzz(40);
+    return;
+  }
+  var time = nowStr();
+  if (uni) {
+    p.st = '待发货'; p.loc = newLoc; p.tm = time; p.prepLoc = newLoc;
+    p.trace.unshift([time, S.user.wh, '改为待发货', '新货位 ' + newLoc + '（扫码连续转），操作人 ' + S.user.name]);
+    S.prepScanMsg = { kind: 'ok', text: '已转待发货：' + p.no + ' · 新货位 ' + newLoc };
+  } else {
+    p.st = '待发货'; p.tm = time; p.prepLoc = p.loc || '';
+    p.trace.unshift([time, S.user.wh, '改为待发货', '沿用原货位 ' + (p.loc || '—') + '（扫码转），操作人 ' + S.user.name]);
+    S.prepScanMsg = { kind: 'ok', text: '已转待发货：' + p.no + ' · 沿用原货位 ' + (p.loc || '—') };
+  }
+  S.prepHl = p.no;
+  scan.value = '';
+  saveProtoState();
+  buzz(30);
+  renderIn(); syncPrepDock(); focusPrepScan(30);
 }
 function prepReadyListHtml() {
   var u = S.user; if (!u) return '';
@@ -1779,7 +1937,7 @@ function prepReadyListHtml() {
     var t = inboundTypeFor(pk);
     var tone = PREP_TONE[t] || 'muted';
     var cls = tone === 'ok' ? 'ok' : (tone === 'warn' ? 'warn' : tone === 'info' ? 'info' : '');
-    return '<div class="pl-item pallet-list-row">'
+    return '<div class="pl-item pallet-list-row' + (S.prepHl && S.prepHl === pk.no ? ' prep-hl' : '') + '">'
       + packageListHeading(pk.no, 'openPkgDetail')
       + packageListMetadata(pk.type, palletIdForPackage(pk.no),
           packageListFieldTag(pk.loc, '货位') + '<span class="tag ' + (cls || 'muted') + '">' + INBOUND_TYPES[t] + '</span>')
@@ -2081,7 +2239,15 @@ function pickScanLoc(v) {
 function confirmScanLoc() {
   var v = (($('scanLocInput') && $('scanLocInput').value) || '').trim().toUpperCase();
   if (!v) { toast('请扫描货位条码', 'err'); return; }
+  var ctx = S_scanLocCtx;
   closeScanLoc();
+  if (ctx === 'uniform') {
+    S.prepUniformLoc = v;
+    renderIn();
+    toast('已扫描货位 ' + v, 'ok');
+    focusPrepScan(30);
+    return;
+  }
   var inp = $('prepNewLoc'); if (inp) inp.value = v;
   prepLocInput(v);
   toast('已扫描货位 ' + v, 'ok');
@@ -2137,6 +2303,7 @@ function backInList() {
   $('inScan').focus();
 }
 function scanIn() {
+  if (S.inTab === 'prep' && S.inView === 'list') { scanPrepInStock(); return; }
   var scan = $('inScan');
   var no = scan.value.trim();
   if (!no) { toast('请扫描或输入包裹单号', 'err'); return; }
