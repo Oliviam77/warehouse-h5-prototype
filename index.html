@@ -536,6 +536,15 @@
   .lm-loc input::placeholder{color:#9AA9B8;}
   .lm-loc button{flex:none;width:28px;height:28px;border-radius:7px;border:1px solid var(--control-border);background:var(--brand-tint);display:grid;place-items:center;cursor:pointer;color:var(--brand);padding:0;}
   .lm-loc button svg{width:16px;height:16px;}
+  .lm-set-row{display:flex;align-items:center;gap:6px;width:100%;}
+  .lm-set-row .lm-trigger{flex:1 1 auto;min-width:0;}
+  .lm-del{flex:none;width:36px;height:36px;border-radius:8px;border:1px solid #EACBC7;background:#FFF8F7;color:var(--danger);font-size:18px;line-height:1;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 2px;}
+  .lm-del:active{background:var(--danger-tint);border-color:#DBABA5;}
+  .lm-confirm{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:6px 8px 6px 10px;box-sizing:border-box;background:#FFF8F7;border:1px solid #EACBC7;border-radius:8px;}
+  .lm-confirm .lm-cf-t{flex:1 1 auto;min-width:0;font-size:12.5px;color:#7A2A24;line-height:1.4;}
+  .lm-confirm .lm-cf-t b{font-weight:800;}
+  .lm-confirm .lm-cf-no,.lm-confirm .lm-cf-yes{flex:none;height:28px;padding:0 10px;border-radius:7px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--control-border);background:#fff;color:var(--control-text);}
+  .lm-confirm .lm-cf-yes{border-color:#D77A70;background:var(--danger);color:#fff;}
   .lm-trigger{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 10px 0 12px;background:#fff;border:1px solid var(--control-border);border-radius:8px;box-sizing:border-box;font-family:inherit;cursor:pointer;text-align:left;}
   .lm-trigger.is-set{background:#EAF6EF;border-color:#B9DFC9;}
   .lm-trigger .lm-tr-t{flex:1 1 auto;min-width:0;font-size:13px;color:#176041;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -1419,7 +1428,7 @@ var SEED_SIGNED = [
   { no: '332855122', wh: '青源仓', loc: 'B-01-02', tm: _D1 + ' 16:20:00', mv: 'MY20261118006', type: '散包', palletId: palletIdForPackage('332855122') }
 ];
 
-var S = { user: null, page: 'login', prepPick: {}, prepKeepLoc: true, prepNewLoc: '', prepUniform: false, prepUniformLoc: '', prepUniformLocked: false, prepHl: '', prepScanMsg: null, inPkg: null, outPkgs: [], srMode: 'package', srResult: null, pkBox: null, signedLog: SEED_SIGNED.slice(), inLog: [], lastIn: null, dtPkg: null, warehouseRecord: null, prevPage: 'in', pickedIn: {}, signLoc: '',
+var S = { user: null, page: 'login', prepPick: {}, prepKeepLoc: true, prepNewLoc: '', prepUniform: false, prepUniformLoc: '', prepUniformLocked: false, prepDelConfirm: false, prepHl: '', prepScanMsg: null, inPkg: null, outPkgs: [], srMode: 'package', srResult: null, pkBox: null, signedLog: SEED_SIGNED.slice(), inLog: [], lastIn: null, dtPkg: null, warehouseRecord: null, prevPage: 'in', pickedIn: {}, signLoc: '',
   inView: 'list', packView: 'list', outView: 'list', inTab: 'today', inType: 'all', packTab: 'today', palletTab: 'today', activePallet: null, palletMove: null, outTab: 'moving', outBackNo: '', outTransit: null, signTab: 'wait', signRange: 'today', stats: { in: 0, out: 0, sign: 0 } };
 function $(id) { return document.getElementById(id); }
 function nowStr() {
@@ -1847,7 +1856,9 @@ function prepLocModeHtml() {
     + '</span></div>'
     + (uni
       ? (S.prepUniformLoc || '').trim()
-        ? '<button type="button" class="lm-trigger is-set" id="prepUniformTrigger" onclick="openPrepUniformScan()"><span class="lm-tr-ic">✓</span><span class="lm-tr-t">目标货位：<b>' + escapeRecordText(S.prepUniformLoc) + '</b></span><span class="lm-tr-act">修改</span></button>'
+        ? (S.prepDelConfirm
+          ? '<div class="lm-confirm" id="prepDelConfirm"><span class="lm-cf-t">确定删除目标货位 <b>' + escapeRecordText(S.prepUniformLoc) + '</b> 并恢复沿用原货位？</span><button type="button" class="lm-cf-no" onclick="cancelDeletePrepUniformLoc()">取消</button><button type="button" class="lm-cf-yes" id="prepDelConfirmYes" onclick="doDeletePrepUniformLoc()">确认删除</button></div>'
+          : '<div class="lm-set-row"><button type="button" class="lm-trigger is-set" id="prepUniformTrigger" onclick="openPrepUniformScan()"><span class="lm-tr-ic">✓</span><span class="lm-tr-t">目标货位：<b>' + escapeRecordText(S.prepUniformLoc) + '</b></span><span class="lm-tr-act">修改</span></button><button type="button" class="lm-del" id="prepUniformDel" aria-label="删除目标货位" onclick="askDeletePrepUniformLoc()">×</button></div>')
         : '<button type="button" class="lm-trigger" id="prepUniformTrigger" onclick="openPrepUniformScan()"><span class="lm-tr-t ph">选择或扫描新货位</span><span class="lm-tr-ic-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></span></button>'
       : '')
     + '</div>';
@@ -1860,6 +1871,28 @@ function setPrepLocMode(uni) {
 }
 function editPrepUniformLoc() {
   openPrepUniformScan();
+}
+/* 删除已锁定的目标货位：先弹二次确认，确认后清空并恢复「沿用原货位」，光标回到绿色扫码框 */
+function askDeletePrepUniformLoc() {
+  S.prepDelConfirm = true;
+  renderIn();
+  var el = document.getElementById('prepUniformDel'); if (el) el.blur && el.blur();
+}
+function cancelDeletePrepUniformLoc() {
+  S.prepDelConfirm = false;
+  renderIn();
+  focusPrepScan(30);
+}
+function doDeletePrepUniformLoc() {
+  S.prepDelConfirm = false;
+  S.prepUniform = false;
+  S.prepUniformLocked = false;
+  S.prepUniformLoc = '';
+  S.prepScanMsg = null;
+  renderIn();
+  toast('已删除目标货位，恢复沿用原货位', 'ok');
+  var _sc = $('inScan'); if (_sc) { try { _sc.focus({ preventScroll: true }); } catch (e) { _sc.focus(); } }
+  focusPrepScan(30);
 }
 function openPrepUniformScan() {
   S_scanLocCtx = 'uniform';
