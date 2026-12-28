@@ -1113,10 +1113,11 @@
   </div>
   <div style="font-size:10.5px;color:var(--ink-3);margin-bottom:6px;">常用货位</div>
   <div id="scanLocQuick" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
-  <div style="display:flex;gap:9px;margin-top:14px;">
-    <button type="button" class="btn btn-ghost" id="scanLocClear" style="flex:1;display:none;" onclick="clearScanLoc()">清空</button>
-    <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeScanLoc()">取消</button>
-    <button type="button" class="btn btn-primary" style="flex:1.6;" onclick="confirmScanLoc()">确定</button>
+  <div style="display:flex;align-items:center;gap:9px;margin-top:14px;">
+    <button type="button" id="scanLocClear" style="flex:none;display:none;border:none;background:transparent;color:var(--ink-3);font-family:inherit;font-size:12px;font-weight:600;padding:8px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;" onclick="clearScanLoc()">清空</button>
+    <span style="flex:1 1 auto;"></span>
+    <button type="button" class="btn btn-ghost" style="flex:0 0 auto;width:96px;" onclick="closeScanLoc()">取消</button>
+    <button type="button" class="btn btn-primary" style="flex:0 0 auto;width:140px;" onclick="confirmScanLoc()">确定</button>
   </div>
 </div>
 </div>
@@ -1864,11 +1865,12 @@ function openPrepUniformScan() {
   var vals = ['B-02-03', 'B-02-01', 'C-01-05'];
   var q = $('scanLocQuick');
   if (q) q.innerHTML = vals.map(function (v) { return '<button type="button" class="qloc" onclick="pickScanLoc(\'' + v + '\')">' + v + '</button>'; }).join('');
-  var inp = $('scanLocInput'); if (inp) inp.value = '';
+  var cur = (S.prepUniformLoc || '').trim().toUpperCase();
+  var inp = $('scanLocInput'); if (inp) { inp.value = cur; }
+  var _clr = $('scanLocClear'); if (_clr) _clr.style.display = cur ? 'inline-block' : 'none';
   $('scanLocMask').classList.add('show');
   $('scanLocPanel').classList.add('show');
   $('scanLocPanel').style.cssText = 'display:block;opacity:1;z-index:45;transform:translate(-50%,-50%);pointer-events:auto;';
-  var _clr = $('scanLocClear'); if (_clr) _clr.style.display = 'flex';
   setTimeout(function () { var i2 = $('scanLocInput'); if (i2) i2.focus(); }, 80);
   buzz(20);
 }
@@ -2260,7 +2262,11 @@ function pickScanLoc(v) {
 }
 function confirmScanLoc() {
   var v = (($('scanLocInput') && $('scanLocInput').value) || '').trim().toUpperCase();
-  if (!v) { toast('请扫描货位条码', 'err'); return; }
+  if (!v) {
+    toast(S_scanLocCtx === 'uniform' ? '请输入或扫描货位后再确定' : '请扫描货位条码', 'err');
+    var el0 = $('scanLocInput'); if (el0) el0.focus();
+    return;
+  }
   var ctx = S_scanLocCtx;
   closeScanLoc();
   if (ctx === 'uniform') {
