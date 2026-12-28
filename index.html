@@ -1114,6 +1114,7 @@
   <div style="font-size:10.5px;color:var(--ink-3);margin-bottom:6px;">常用货位</div>
   <div id="scanLocQuick" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
   <div style="display:flex;gap:9px;margin-top:14px;">
+    <button type="button" class="btn btn-ghost" id="scanLocClear" style="flex:1;" onclick="clearScanLoc()">清空</button>
     <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeScanLoc()">取消</button>
     <button type="button" class="btn btn-primary" style="flex:1.6;" onclick="confirmScanLoc()">确定</button>
   </div>
@@ -1851,7 +1852,7 @@ function prepLocModeHtml() {
 }
 function setPrepLocMode(uni) {
   S.prepUniform = !!uni;
-  if (!uni) S.prepUniformLoc = '';
+  if (!uni) { S.prepUniformLoc = ''; S.prepUniformLocked = false; }
   renderIn();
   focusPrepScan(30);
 }
@@ -1867,6 +1868,7 @@ function openPrepUniformScan() {
   $('scanLocMask').classList.add('show');
   $('scanLocPanel').classList.add('show');
   $('scanLocPanel').style.cssText = 'display:block;opacity:1;z-index:45;transform:translate(-50%,-50%);pointer-events:auto;';
+  var _clr = $('scanLocClear'); if (_clr) _clr.style.display = 'flex';
   setTimeout(function () { var i2 = $('scanLocInput'); if (i2) i2.focus(); }, 80);
   buzz(20);
 }
@@ -2225,6 +2227,7 @@ function openScanLoc() {
   $('scanLocMask').classList.add('show');
   $('scanLocPanel').classList.add('show');
   $('scanLocPanel').style.cssText = 'display:block;' + 'opacity:1;' + 'z-index:45;' + 'transform:translate(-50%,-50%);' + 'pointer-events:auto;';
+  var _clr = $('scanLocClear'); if (_clr) _clr.style.display = 'none';
   setTimeout(function () { var i2 = $('scanLocInput'); if (i2) i2.focus(); }, 80);
   buzz(20);
 }
@@ -2233,6 +2236,19 @@ function closeScanLoc() {
   $('scanLocPanel').classList.remove('show');
   $('scanLocPanel').style.cssText = '';
   S_scanLocCtx = null;
+  var c = $('scanLocClear'); if (c) c.style.display = 'none';
+}
+function clearScanLoc() {
+  var ctx = S_scanLocCtx;
+  if (ctx !== 'uniform') return;
+  closeScanLoc();
+  S.prepUniform = false;
+  S.prepUniformLocked = false;
+  S.prepUniformLoc = '';
+  S.prepScanMsg = null;
+  renderIn();
+  toast('已清空新货位，恢复沿用原货位', 'ok');
+  focusPrepScan(30);
 }
 function simScanLoc(v) {
   buzz(25);
