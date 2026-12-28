@@ -536,10 +536,8 @@
   .lm-loc input::placeholder{color:#9AA9B8;}
   .lm-loc button{flex:none;width:28px;height:28px;border-radius:7px;border:1px solid var(--control-border);background:var(--brand-tint);display:grid;place-items:center;cursor:pointer;color:var(--brand);padding:0;}
   .lm-loc button svg{width:16px;height:16px;}
-  .lm-set-row{display:flex;align-items:center;gap:6px;width:100%;}
-  .lm-set-row .lm-trigger{flex:1 1 auto;min-width:0;}
-  .lm-del{flex:none;width:36px;height:36px;border-radius:8px;border:1px solid #EACBC7;background:#FFF8F7;color:var(--danger);font-size:18px;line-height:1;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 2px;}
-  .lm-del:active{background:var(--danger-tint);border-color:#DBABA5;}
+  .lm-del{flex:none;width:20px;height:20px;border-radius:50%;background:#D7E3DC;color:#4E6559;font-size:13px;line-height:20px;text-align:center;margin-left:8px;cursor:pointer;position:relative;font-family:inherit;}
+  .lm-del::after{content:"";position:absolute;inset:-8px;}
   .lm-confirm{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:6px 8px 6px 10px;box-sizing:border-box;background:#FFF8F7;border:1px solid #EACBC7;border-radius:8px;}
   .lm-confirm .lm-cf-t{flex:1 1 auto;min-width:0;font-size:12.5px;color:#7A2A24;line-height:1.4;}
   .lm-confirm .lm-cf-t b{font-weight:800;}
@@ -1858,7 +1856,7 @@ function prepLocModeHtml() {
       ? (S.prepUniformLoc || '').trim()
         ? (S.prepDelConfirm
           ? '<div class="lm-confirm" id="prepDelConfirm"><span class="lm-cf-t">确定删除目标货位 <b>' + escapeRecordText(S.prepUniformLoc) + '</b> 并恢复沿用原货位？</span><button type="button" class="lm-cf-no" onclick="cancelDeletePrepUniformLoc()">取消</button><button type="button" class="lm-cf-yes" id="prepDelConfirmYes" onclick="doDeletePrepUniformLoc()">确认删除</button></div>'
-          : '<div class="lm-set-row"><button type="button" class="lm-trigger is-set" id="prepUniformTrigger" onclick="openPrepUniformScan()"><span class="lm-tr-ic">✓</span><span class="lm-tr-t">目标货位：<b>' + escapeRecordText(S.prepUniformLoc) + '</b></span><span class="lm-tr-act">修改</span></button><button type="button" class="lm-del" id="prepUniformDel" aria-label="删除目标货位" onclick="askDeletePrepUniformLoc()">×</button></div>')
+          : '<button type="button" class="lm-trigger is-set" id="prepUniformTrigger" onclick="openPrepUniformScan()"><span class="lm-tr-ic">✓</span><span class="lm-tr-t">目标货位：<b>' + escapeRecordText(S.prepUniformLoc) + '</b></span><span class="lm-tr-act">修改</span><span class="lm-del" id="prepUniformDel" role="button" tabindex="0" aria-label="删除目标货位" onclick="event.stopPropagation();askDeletePrepUniformLoc()">×</span></button>')
         : '<button type="button" class="lm-trigger" id="prepUniformTrigger" onclick="openPrepUniformScan()"><span class="lm-tr-t ph">选择或扫描新货位</span><span class="lm-tr-ic-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></span></button>'
       : '')
     + '</div>';
