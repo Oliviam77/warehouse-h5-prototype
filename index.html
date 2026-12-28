@@ -528,9 +528,9 @@
   .locmode-bar{display:flex;flex-direction:column;gap:7px;margin:0 0 10px;width:100%;box-sizing:border-box;}
   .locmode-bar .lm-top{display:flex;align-items:center;gap:8px;width:100%;}
   .locmode-bar .lm-label{font-size:11px;color:var(--ink-3);flex:none;}
-  .lm-seg{display:inline-flex;gap:2px;padding:2px;background:var(--control-tint);border:1px solid var(--control-border);border-radius:9px;flex:none;}
-  .lm-seg button{appearance:none;border:none;background:transparent;height:28px;padding:0 10px;border-radius:7px;font-family:inherit;font-size:12px;font-weight:600;color:var(--control-text);cursor:pointer;white-space:nowrap;}
-  .lm-seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 2px rgba(18,69,107,.10);}
+  .lm-seg{display:flex;gap:3px;width:100%;padding:3px;background:var(--control-tint);border:1px solid var(--control-border);border-radius:10px;box-sizing:border-box;}
+  .lm-seg button{appearance:none;flex:1 1 0;border:1px solid transparent;background:transparent;height:32px;padding:0 8px;border-radius:7px;font-family:inherit;font-size:13px;font-weight:600;color:var(--control-text);cursor:pointer;white-space:nowrap;transition:background-color .15s,color .15s,border-color .15s;}
+  .lm-seg button.on{background:#fff;color:var(--brand);border-color:var(--control-border);box-shadow:0 1px 2px rgba(18,69,107,.10);}
   .lm-loc{display:flex;align-items:center;gap:6px;min-width:0;width:100%;height:36px;padding:0 6px 0 10px;background:#fff;border:1px solid var(--control-border);border-radius:8px;box-sizing:border-box;}
   .lm-loc input{flex:1 1 auto;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:13px;color:var(--brand-deep);height:26px;padding:0;}
   .lm-loc input::placeholder{color:#9AA9B8;}
@@ -1842,11 +1842,10 @@ function inboundTypeHtml(p) {
 function prepLocModeHtml() {
   var uni = !!S.prepUniform;
   return '<div class="locmode-bar" id="prepLocMode">'
-    + '<div class="lm-top"><span class="lm-label">货位</span>'
-    + '<span class="lm-seg">'
+    + '<div class="lm-seg" id="prepLocSeg">'
     + '<button type="button" class="' + (uni ? '' : 'on') + '" onclick="setPrepLocMode(false)">沿用原货位</button>'
     + '<button type="button" class="' + (uni ? 'on' : '') + '" onclick="setPrepLocMode(true)">统一新货位</button>'
-    + '</span></div>'
+    + '</div>'
     + (uni
       ? (S.prepUniformLoc || '').trim()
         ? '<button type="button" class="lm-trigger is-set" id="prepUniformTrigger" onclick="openPrepUniformScan()"><span class="lm-tr-ic">✓</span><span class="lm-tr-t">目标货位：<b>' + escapeRecordText(S.prepUniformLoc) + '</b></span><span class="lm-tr-act">修改</span><span class="lm-del" id="prepUniformDel" role="button" tabindex="0" aria-label="删除目标货位" onclick="event.stopPropagation();doDeletePrepUniformLoc()">×</span></button>'
