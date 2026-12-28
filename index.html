@@ -799,7 +799,7 @@
             <span class="ic" aria-hidden="true">
               <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#pda-icon-inbox"/></svg>
             </span>
-            <span class="tt">快速入库</span>
+            <span class="tt">库存</span>
           </button>
           <button type="button" class="entry" onclick="go('out')">
             <span class="ic" aria-hidden="true">
@@ -1478,7 +1478,7 @@ function showScreen(name, focusScan = true) {
   var meta = {
     home: ['工作台', '本仓作业概览'],
     sign: ['到货签收', '仅签收发往本仓的包裹'],
-    in: ['快速入库', S.user && S.user.locMode === 'custom' ? '扫码入库 · 填写货位' : '扫码即入库 · 自动落位'],
+    in: ['库存', S.user && S.user.locMode === 'custom' ? '扫码入库 · 填写货位' : '扫码即入库 · 自动落位'],
     ready: ['待发货', '本仓 · 待发货'],
     tools: ['工具', '仓内作业'],
     pack: ['装箱入库', '扫箱号 → 整箱落位'],
@@ -1514,6 +1514,7 @@ function syncDeviceVh() {
 }
 function go(name) {
   if (!S.user && name !== 'login') { toast('请先登录', 'err'); return; }
+  if (name === 'in' && S.page !== 'in') S.inTab = 'today';
   if (S.page === 'print' || S.page === 'waybill-detail') {
     closePrintDialog(false);
     S.printOrigin = null;
@@ -1662,15 +1663,15 @@ function renderIn() {
 
   /* ---- 待发货页签：显示已改为待发货的包裹 ---- */
   if (S.inTab === 'prep') {
-    b.innerHTML = prepReadyListHtml();
+    b.innerHTML = prepTabsHtml() + prepReadyListHtml();
     syncPrepDock();
-    $('tbTitle').textContent = '待发货';
+    $('tbTitle').textContent = '库存';
     $('tbSub').textContent = u.wh;
     return;
   }
 
   /* ---- 列表视图 ---- */
-  $('tbTitle').textContent = '快速入库';
+  $('tbTitle').textContent = '库存';
   $('tbSub').textContent = [u.wh, u.locMode === 'custom' ? '扫码入库 · 填写货位' : '扫码即入库 · 自动落位'].filter(Boolean).join(' · ');
   var fullRange = S.inTab === 'all';
   var list = PKGS.filter(function (p) {
@@ -1704,8 +1705,8 @@ function renderIn() {
       + listRowSide(pk.tm, statusTag(INBOUND_TYPES[entry.inboundType]))
       + '</div>';
   }).join('');
-  b.innerHTML = prepTabsHtml()
-    + '<div class="inbound-filter" style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><select class="input" id="inTypeFilter" aria-label="入库类型" onchange="inTypeSwitch(this.value)">' + typeOptions + '</select>' + (S.inTab === 'all' ? '<span style="margin-left:auto;">' + prepChipHtml() + '</span>' : '') + '</div>'
+  b.innerHTML = prepTabsHtml() + prepSubTabsHtml()
+    + '<div class="inbound-filter" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:12px;"><select class="input" id="inTypeFilter" aria-label="入库类型" onchange="inTypeSwitch(this.value)">' + typeOptions + '</select></div>'
     + '<div class="card">'
     + listCardHeading(IC.box, fullRange ? '本仓在库' : '今日入库', list.length, palletMoveButton('in'))
     + '<div class="plist">' + (rows || '<div class="pallet-empty">' + emptyMessage + '</div>') + '</div>'
@@ -1722,6 +1723,12 @@ function prepCount() {
 }
 function prepTabsHtml() {
   return '<div class="segmented" id="inTabs" style="margin-bottom:12px;">'
+    + '<button class="' + (S.inTab !== 'prep' ? 'on' : '') + '" onclick="inTabSwitch(\'today\')">库存</button>'
+    + '<button class="' + (S.inTab === 'prep' ? 'on' : '') + '" onclick="gotoPrepTab()">待发货' + (prepCount() ? '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;margin-left:4px;padding:0 4px;border-radius:999px;background:#0E4C7A;color:#fff;font-size:10px;line-height:1;">' + prepCount() + '</span>' : '') + '</button>'
+    + '</div>';
+}
+function prepSubTabsHtml() {
+  return '<div class="segmented" id="inSubTabs" style="margin-bottom:12px;">'
     + '<button class="' + (S.inTab === 'today' ? 'on' : '') + '" onclick="inTabSwitch(\'today\')">今日入库</button>'
     + '<button class="' + (S.inTab === 'all' ? 'on' : '') + '" onclick="inTabSwitch(\'all\')">全部在库</button>'
     + '</div>';
@@ -1762,9 +1769,7 @@ function prepReadyListHtml() {
           { action: '<button type="button" class="rm prep-undo" onclick="openRevokePrep(\'' + escapeRecordText(pk.no) + '\')">退回已入库</button>' })
       + '</div>';
   }).join('');
-  return '<div class="rd-top">'
-    + '<div style="display:flex;align-items:center;gap:6px;margin:0 0 10px;"><button type="button" onclick="inTabSwitch(\'all\')" style="display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:36px;padding:0 10px 0 9px;border-radius:8px;border:1px solid #B7D2EA;background:#EAF2FA;color:#0E4C7A;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">‹ 返回在库</button><span style="font-size:11px;color:#7A8FA5;">已转待发货的包裹</span></div>'
-    + '</div>'
+  return '<div class="rd-top"></div>'
     + '<div class="card" style="margin:0 0 12px;">'
     + '<div class="card-hd list-card-hd" style="margin-bottom:6px;"><span class="lead-ic">' + IC.box + '</span>'
     + '<span class="ttl">待发货</span><span class="count-pill" aria-live="polite">' + list.length + ' 件</span>'
@@ -1934,12 +1939,18 @@ function prepLocSummary(pkgs) {
   if (keys.length === 2) return keys[0] + ' / ' + keys[1];
   return '共 ' + keys.length + ' 个原货位';
 }
-/* 抽屉高度：90% 设备屏高，顶部不高于「快速入库」标题下方 96px */
+/* 抽屉高度：90% 设备屏高，顶部不高于「库存」标题下方 96px */
 function prepSheetHeight() {
   var d = document.getElementById('device');
   var dh = d ? d.clientHeight : window.innerHeight;
-  var m = document.getElementById('inPrepMask');
-  var avail = dh - (m ? m.clientTop + 96 : 96);
+  var tb = document.getElementById('tbTitle') || document.getElementById('tbSub');
+  var titleBottom = 96;
+  if (tb) {
+    var r = tb.getBoundingClientRect(), dr = d ? d.getBoundingClientRect() : { top: 0 };
+    var b = Math.ceil(r.bottom - dr.top) + 7;
+    if (b > 0) titleBottom = b;
+  }
+  var avail = dh - titleBottom;
   return Math.max(avail, Math.floor(dh * 0.9));
 }
 function openInPrep() {
