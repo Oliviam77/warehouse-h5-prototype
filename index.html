@@ -518,6 +518,9 @@
   .list-meta:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px;border-radius:3px;}
   .list-field-tag{display:inline-block;padding:1px 5px;border-radius:5px;background:#EAF3FA;font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap;}
   .list-field-tag.list-transfer-number{background:#D7E4ED;color:var(--brand);}
+  .sub-tabs{display:flex;align-items:center;gap:18px;margin:0 0 10px;padding:0;border-bottom:1px solid var(--line-2);}
+  .sub-tab{appearance:none;border:none;background:transparent;padding:6px 0 9px;margin-bottom:-1px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--ink-3);cursor:pointer;border-bottom:2px solid transparent;}
+  .sub-tab.on{color:var(--brand);font-weight:700;border-bottom-color:var(--brand);}
   .inbound-filter{display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:10px;}
   .inbound-filter > .chip-wrap,.inbound-filter > #prepChip{margin-left:auto;}
   .inbound-filter .input{width:146px;max-width:65%;height:36px;padding:0 9px;border-radius:8px;font-size:12px;color:var(--brand-deep);}
@@ -1728,9 +1731,12 @@ function prepTabsHtml() {
     + '</div>';
 }
 function prepSubTabsHtml() {
-  return '<div class="segmented" id="inSubTabs" style="margin-bottom:12px;">'
-    + '<button class="' + (S.inTab === 'today' ? 'on' : '') + '" onclick="inTabSwitch(\'today\')">今日入库</button>'
-    + '<button class="' + (S.inTab === 'all' ? 'on' : '') + '" onclick="inTabSwitch(\'all\')">全部在库</button>'
+  function b(t, on, label) {
+    return '<button type="button" class="sub-tab' + (on ? ' on' : '') + '" onclick="inTabSwitch(\'' + t + '\')">' + label + '</button>';
+  }
+  return '<div class="sub-tabs" id="inSubTabs">'
+    + b('today', S.inTab === 'today', '今日入库')
+    + b('all', S.inTab === 'all', '全部在库')
     + '</div>';
 }
 function prepChipHtml() {
