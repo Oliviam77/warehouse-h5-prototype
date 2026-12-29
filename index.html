@@ -534,7 +534,7 @@
   .bm-actions .btn:disabled{background:#E8EFF4;color:#98A9B8;box-shadow:none;}
   .bm-sheet-mask{position:absolute;inset:0;background:rgba(10,25,45,.55);z-index:40;display:none;}
   .bm-sheet-mask.show{display:block;}
-  .bm-sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#F4F8FB;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;display:none;max-height:84%;overflow:auto;}
+  .bm-sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#F4F8FB;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;display:none;max-height:76%;overflow:visible;}
   .bm-sheet.show{display:block;}
   .bm-sheet .bm-hd{display:flex;align-items:center;margin-bottom:10px;}
   .bm-sheet .bm-hd .t{font-size:15px;font-weight:800;color:var(--ink);}
@@ -552,11 +552,15 @@
   .bm-loc-btn.set{background:#EAF6EF;border-color:#B9DFC9;color:#176041;font-weight:700;}
   .bm-loc-btn .scan-ic{margin-left:auto;color:#8FA5BA;display:flex;}
   .bm-loc-btn .scan-ic svg{width:17px;height:17px;}
-  .bm-wh-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
-  .bm-wh-list button{display:flex;align-items:center;gap:8px;width:100%;height:42px;padding:0 11px;background:#fff;border:1px solid var(--control-border);border-radius:9px;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;}
+  .bm-wh-wrap{position:relative;}
+  .bm-wh-list{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:5;display:flex;flex-direction:column;background:#fff;border:1px solid var(--control-border);border-radius:11px;box-shadow:0 14px 34px rgba(15,23,42,.20),0 2px 6px rgba(15,23,42,.08);overflow:hidden;padding:4px 0;box-sizing:border-box;}
+  .bm-wh-list button{display:flex;align-items:center;gap:8px;width:100%;height:43px;padding:0 12px;background:#fff;border:none;border-top:1px solid #EDF2F7;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;box-sizing:border-box;}
+  .bm-wh-list button:first-child{border-top:none;}
   .bm-wh-list button .tick{margin-left:auto;color:var(--brand);font-weight:800;display:none;}
-  .bm-wh-list button.on{border-color:var(--brand-2);background:var(--brand-tint);color:var(--brand-deep);}
+  .bm-wh-list button.on{background:#EAF4FC;color:var(--brand-deep);}
   .bm-wh-list button.on .tick{display:inline;}
+  .bm-wh-list button.disabled{color:#A3B1BE;background:#F5F8FA;cursor:not-allowed;}
+  .bm-wh-list button.disabled .cur{margin-left:auto;font-size:11px;font-weight:500;color:#9AA9B8;}
   .bm-sheet-btns{display:flex;gap:9px;margin-top:14px;}
   .bm-sheet-btns .b{flex:1;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;white-space:nowrap;font-family:inherit;cursor:pointer;border:none;}
   .bm-sheet-btns .b.g{background:#fff;color:var(--brand);border:1px solid #B7D2EA;}
@@ -3517,7 +3521,8 @@ function openBatchMove() {
   S.batchMove = [];
   saveProtoState();
   var whList = (S.user && S.user.wh) || '';
-  var defWh = BM_WAREHOUSES.indexOf(whList) >= 0 ? whList : BM_WAREHOUSES[0];
+  var defWh = '';
+  for (var wi = 0; wi < BM_WAREHOUSES.length; wi++) { if (BM_WAREHOUSES[wi] !== whList) { defWh = BM_WAREHOUSES[wi]; break; } }
   S.batchMoveTarget = { wh: defWh, loc: '' };
   S.batchMoveWhOpen = false;
   S.batchMoveFail = {};
@@ -3644,21 +3649,25 @@ function renderBatchMoveSheet(submitting) {
   var list = batchMoveList();
   var t = S.batchMoveTarget || { wh: '', loc: '' };
   var open = !!S.batchMoveWhOpen;
+  var curWh0 = (S.user && S.user.wh) || '';
+  if (t.wh && t.wh === curWh0) { t.wh = ''; S.batchMoveTarget.wh = ''; }
+  var curWh = (S.user && S.user.wh) || '';
   var whRows = BM_WAREHOUSES.map(function (w) {
+    var isCur = w === curWh;
     var on = t.wh === w;
-    return '<button type="button" class="' + (on ? 'on' : '') + '" onclick="pickBatchMoveWh(\'' + w + '\')"><span>' + w + '</span><span class="tick">✓</span></button>';
+    return '<button type="button" class="' + (isCur ? 'disabled' : '') + (on ? ' on' : '') + '"' + (isCur ? ' disabled' : ' onclick="pickBatchMoveWh(\'' + w + '\')"') + '><span>' + w + '</span>' + (isCur ? '<span class="cur">当前仓</span>' : '<span class="tick">✓</span>') + '</button>';
   }).join('');
   $('bmSheet').innerHTML =
     '<div class="bm-hd"><span class="t">确认发起移仓</span><button type="button" class="x" onclick="closeBatchMoveSheet()">×</button></div>'
     + '<div class="bm-sum">本次共 ' + list.length + ' 件包裹 · 免打托</div>'
-    + '<div class="bm-field"><label class="lb">目标仓<em>*</em></label>'
+    + '<div class="bm-field bm-wh-wrap"><label class="lb">目标仓<em>*</em></label>'
     + '<button type="button" class="bm-target' + (t.wh ? ' set' : '') + '" id="bmWhBtn" onclick="toggleBatchMoveWh()">'
     + (t.wh ? escapeRecordText(t.wh) : '请选择目标仓库') + '<span class="arw">' + (open ? '▴' : '▾') + '</span></button>'
     + (open ? '<div class="bm-wh-list" id="bmWhList">' + whRows + '</div>' : '')
     + '</div>'
-    + '<div class="bm-field"><label class="lb">目标货位<span class="opt">选填</span></label>'
+    + '<div class="bm-field" style="margin-bottom:0;"><label class="lb">目标货位<span class="opt">选填</span></label>'
     + '<button type="button" class="bm-loc-btn' + (t.loc ? ' set' : '') + '" id="bmLocBtn" onclick="openBatchMoveLocScan()">'
-    + (t.loc ? '✓ 目标货位：' + escapeRecordText(t.loc) : '选择或扫描目标货位（不填按目标仓默认规则落位）')
+    + (t.loc ? '✓ 目标货位：' + escapeRecordText(t.loc) : '选择或扫描目标货位')
     + '<span class="scan-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></span></button>'
     + '</div>'
     + '<div class="bm-sheet-btns"><button type="button" class="b g" onclick="closeBatchMoveSheet()">取消</button>'
@@ -5069,7 +5078,8 @@ function autoLogin() {
     S.batchMoveFail = {};
     S.batchMoveWhOpen = false;
     var wl = (S.user && S.user.wh) || '';
-    var dw = BM_WAREHOUSES.indexOf(wl) >= 0 ? wl : BM_WAREHOUSES[0];
+    var dw = '';
+    for (var wi2 = 0; wi2 < BM_WAREHOUSES.length; wi2++) { if (BM_WAREHOUSES[wi2] !== wl) { dw = BM_WAREHOUSES[wi2]; break; } }
     S.batchMoveTarget = { wh: dw, loc: '' };
     $('bmScan').value = '';
     go('batch-move');
