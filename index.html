@@ -1970,25 +1970,58 @@ function inboundTypeHtml(p) {
   return '<span class="tag ' + (cls || 'muted') + '">' + INBOUND_TYPES[t] + '</span>';
 }
 function prepLocModeHtml() {
-  var uni = !!S.prepUniform;
-  return '<div class="locmode-bar" id="prepLocMode">'
-    + '<div class="lm-top"><span class="lm-label">货位</span>'
-    + '<span class="lm-seg">'
-    + '<button type="button" class="' + (uni ? '' : 'on') + '" onclick="setPrepLocMode(false)">沿用原货位</button>'
-    + '<button type="button" class="' + (uni ? 'on' : '') + '" onclick="setPrepLocMode(true)">统一新货位</button>'
-    + '</span></div>'
-    + (uni
-      ? (S.prepUniformLoc || '').trim()
-        ? '<button type="button" class="lm-trigger is-set" id="prepUniformTrigger" onclick="openPrepUniformScan()"><span class="lm-tr-ic">✓</span><span class="lm-tr-t">目标货位：<b>' + escapeRecordText(S.prepUniformLoc) + '</b></span><span class="lm-tr-act">修改</span><span class="lm-del" id="prepUniformDel" role="button" tabindex="0" aria-label="删除目标货位" onclick="event.stopPropagation();doDeletePrepUniformLoc()">×</span></button>'
-        : '<button type="button" class="lm-trigger" id="prepUniformTrigger" onclick="openPrepUniformScan()"><span class="lm-tr-t ph">输入或扫描新货位</span><span class="lm-tr-ic-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></span></button>'
-      : '')
+  var u = S.user || {};
+  var v = (S.prepUniformLoc || '').trim().toUpperCase();
+  return '<div class="card" id="prepLocMode" style="padding:10px 12px;margin-bottom:10px;">'
+    + '<div style="display:flex;align-items:center;gap:9px;">'
+    + '<span class="lead-ic" style="width:24px;height:24px;">' + IC.loc + '</span>'
+    + '<div style="min-width:0;flex:1;">'
+    + '<div style="font-size:10.5px;color:var(--ink-3);line-height:1.3;">发货货位 · ' + escapeRecordText(u.wh || '本仓') + '</div>'
+    + '<input class="input code" id="prepNewLoc" value="' + escapeRecordText(v) + '"'
+    + ' placeholder="输入或扫描新货位，如 B-02-03" aria-label="发货货位" autocomplete="off"'
+    + ' style="height:32px;margin-top:3px;font-size:13.5px;padding:0 9px;"'
+    + ' oninput="onPrepLocInput(this.value)"'
+    + ' onkeydown="if(event.key===\'Enter\' && !event.isComposing){event.preventDefault();event.stopPropagation();confirmPrepLocInput();}">'
+    + '</div>'
+    + '<button type="button" class="bm-x" id="prepLocScan" aria-label="扫描货位" onclick="openPrepUniformScan()" style="flex:none;width:30px;height:30px;background:#EAF3FA;color:var(--brand);">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:block;"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg>'
+    + '</button>'
+    + '</div>'
     + '</div>';
+}
+function onPrepLocInput(v) {
+  var val = String(v || '').trim().toUpperCase();
+  S.prepUniformLoc = val;
+  S.prepUniform = !!val;
+  var el = $('prepLocState');
+  if (el) el.textContent = val ? '已设置：' + val : '';
+}
+function confirmPrepLocInput() {
+  var el = $('prepNewLoc');
+  var val = ((el && el.value) || S.prepUniformLoc || '').trim().toUpperCase();
+  if (el) el.value = val;
+  S.prepUniformLoc = val;
+  S.prepUniform = !!val;
+  if (val) {
+    S.prepUniformLocked = true;
+    toast('目标货位：' + val, 'ok');
+  } else {
+    S.prepUniformLocked = false;
+  }
+  var sc = $('inScan'); if (sc) { try { sc.focus({ preventScroll: true }); } catch (e) { sc.focus(); } }
+  renderIn();
 }
 function setPrepLocMode(uni) {
   S.prepUniform = !!uni;
   if (!uni) { S.prepUniformLoc = ''; S.prepUniformLocked = false; }
   renderIn();
   focusPrepScan(30);
+}
+/* 输入框为空时：沿用包裹原货位；填了货位则按新货位转待发货 */
+function prepHasLoc() {
+  var el = $('prepNewLoc');
+  var v = ((el && el.value) || S.prepUniformLoc || '').trim();
+  return !!v;
 }
 function editPrepUniformLoc() {
   openPrepUniformScan();
@@ -2000,14 +2033,15 @@ function doDeletePrepUniformLoc() {
   S.prepUniformLoc = '';
   S.prepScanMsg = null;
   renderIn();
-  toast('已删除目标货位，恢复沿用原货位', 'ok');
+  toast('已清空货位', 'ok');
   var _sc = $('inScan'); if (_sc) { try { _sc.focus({ preventScroll: true }); } catch (e) { _sc.focus(); } }
   focusPrepScan(30);
 }
 function openPrepUniformScan() {
   S_scanLocCtx = 'uniform';
   var vals = ['B-02-03', 'B-02-01', 'C-01-05'];
-  var cur = (S.prepUniformLoc || '').trim().toUpperCase();
+  var inp0 = $('prepNewLoc');
+  var cur = ((inp0 && inp0.value) || S.prepUniformLoc || '').trim().toUpperCase();
   renderScanLocQuick(vals, cur);
   var inp = $('scanLocInput'); if (inp) { inp.value = cur; }
   syncScanLocClear();
@@ -2058,15 +2092,11 @@ function scanPrepInStock() {
     renderIn(); focusPrepScan(30); buzz(40);
     return;
   }
-  var uni = !!S.prepUniform;
-  var newLoc = (S.prepUniformLoc || '').trim().toUpperCase();
-  if (uni && !newLoc) {
-    S.prepScanMsg = { kind: 'err', text: '请先点击上方货位栏选择或扫描统一新货位，再扫描在库包裹' };
-    renderIn(); buzz(40);
-    return;
-  }
+  // 货位框填了值 → 按新货位转待发货；为空 → 沿用包裹原货位
+  var newLoc = ((($('prepNewLoc') || {}).value || S.prepUniformLoc || '') + '').trim().toUpperCase();
   var time = nowStr();
-  if (uni) {
+  if (newLoc) {
+    S.prepUniformLoc = newLoc;
     p.st = '待发货'; p.loc = newLoc; p.tm = time; p.prepLoc = newLoc;
     p.trace.unshift([time, S.user.wh, '改为待发货', '新货位 ' + newLoc + '（扫码连续转），操作人 ' + S.user.name]);
     S.prepScanMsg = null;
@@ -2433,6 +2463,8 @@ function confirmScanLoc() {
   closeScanLoc();
   if (ctx === 'uniform') {
     S.prepUniformLoc = v;
+    S.prepUniform = true;
+    S.prepUniformLocked = true;
     renderIn();
     toast('目标货位：' + v, 'ok');
     focusPrepScan(30);
