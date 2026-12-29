@@ -551,7 +551,10 @@
   .bm-target.set{color:var(--brand-deep);font-weight:700;}
   .bm-target .arw{margin-left:auto;color:#94A3B8;font-size:14px;}
   .bm-target.err{border-color:#DBABA5;}
-  .bm-loc-btn{display:flex;align-items:center;gap:8px;width:100%;height:44px;padding:0 11px;background:#fff;border:1px solid var(--control-border);border-radius:10px;font-family:inherit;font-size:13.5px;color:#8FA3B6;cursor:pointer;text-align:left;box-sizing:border-box;}
+  .bm-loc-btn{display:flex;align-items:center;gap:8px;width:100%;height:44px;padding:0 8px 0 11px;background:#fff;border:1px solid var(--control-border);border-radius:10px;font-family:inherit;font-size:13.5px;color:#8FA3B6;cursor:pointer;text-align:left;box-sizing:border-box;}
+  .bm-loc-txt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bm-loc-btn .bm-x{margin-left:2px;}
+  .bm-loc-btn .scan-ic{margin-left:0;}
   .bm-loc-btn.set{background:#EAF6EF;border-color:#B9DFC9;color:#176041;font-weight:700;}
   .bm-loc-btn .scan-ic{margin-left:auto;color:#8FA5BA;display:flex;}
   .bm-loc-btn .scan-ic svg{width:17px;height:17px;}
@@ -3696,9 +3699,10 @@ function renderBatchMoveSheet(submitting) {
     + (open ? '<div class="bm-wh-list" id="bmWhList">' + whRows + '</div>' : '')
     + '</div>'
     + '<div class="bm-field" style="margin-bottom:0;"><label class="lb">目标货位<span class="opt">选填</span></label>'
-    + '<button type="button" class="bm-loc-btn' + (t.loc ? ' set' : '') + '" id="bmLocBtn" onclick="openBatchMoveLocScan()">'
-    + (t.loc ? '✓ 目标货位：' + escapeRecordText(t.loc) : '选择或扫描目标货位')
-    + '<span class="scan-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></span></button>'
+    + '<div class="bm-loc-btn' + (t.loc ? ' set' : '') + '" id="bmLocBtn" role="button" tabindex="0" onclick="openBatchMoveLocScan()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openBatchMoveLocScan();}">'
+    + '<span class="bm-loc-txt">' + (t.loc ? '✓ 目标货位：' + escapeRecordText(t.loc) : '选择或扫描目标货位') + '</span>'
+    + (t.loc ? '<button type="button" class="bm-x bm-loc-x" aria-label="清空目标货位" onclick="event.stopPropagation();clearBatchMoveLoc()">×</button>' : '')
+    + '<span class="scan-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></span></div>'
     + '</div>'
     + '<div class="bm-sheet-btns"><button type="button" class="b g" onclick="closeBatchMoveSheet()">取消</button>'
     + '<button type="button" class="b p" id="bmSubmitBtn" onclick="submitBatchMove()" ' + (t.wh && !submitting ? '' : 'disabled') + '>' + (submitting ? '提交中…' : '确认移仓') + '</button></div>';
@@ -3712,6 +3716,13 @@ function pickBatchMoveWh(w) {
   S.batchMoveTarget.wh = w;
   S.batchMoveWhOpen = false;
   renderBatchMoveSheet();
+}
+function clearBatchMoveLoc() {
+  if (!S.batchMoveTarget) S.batchMoveTarget = { wh: '', loc: '' };
+  S.batchMoveTarget.loc = '';
+  renderBatchMoveSheet();
+  if (S.batchMoveWhOpen) { var sh = $('bmSheet'); if (sh) sh.classList.add('wh-open'); }
+  var b = $('bmLocBtn'); if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
 }
 function openBatchMoveLocScan() {
   S_scanLocCtx = 'batchmove';
