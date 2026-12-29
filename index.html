@@ -2356,9 +2356,24 @@ function fitPrepSheetHeight(count) {
   if (count >= 7) {
     sh.style.setProperty('--prep-h', full + 'px');
   } else {
-    // 实际内容高度：标题 26 + 每件 70 + 货位框 58 + 按钮 55 + 内边距 26，再留 4px 余量
-    var need = 165 + count * 70 + 4;
+    // 实际内容高度：标题 26 + 每件 70 + 货位框 58 + 按钮 55 + 内边距约 26（padding 12+14）
+    var need = 171 + count * 70;
     sh.style.setProperty('--prep-h', Math.min(maxH, Math.max(180, need)) + 'px');
+  }
+  // 让按钮区总是贴到弹窗底部：按内容实际高度校正 --prep-h
+  var last = sh.lastElementChild;
+  if (last && count < 7) {
+    // 不用 getBoundingClientRect（虚拟时间/未布局时会失真），直接用子元素 offsetTop/offsetHeight 求和
+    var needH = last.offsetTop + last.offsetHeight + (parseFloat(getComputedStyle(sh).paddingBottom) || 0);
+    // 校验：若已知实测量（lastRect 与 sheetRect 同帧），以实测为准
+    var _pr = sh.getBoundingClientRect(), _lr = last.getBoundingClientRect();
+    if (_pr.height > 0 && _lr.height > 0) {
+      var _need = _pr.height + (_lr.bottom - _pr.bottom) + (parseFloat(getComputedStyle(sh).paddingBottom) || 0);
+      if (_need > 0 && _need < 2000) needH = _need;
+    }
+    sh.style.setProperty('--prep-h', Math.round(needH) + 'px');
+  } else if (last) {
+    sh.style.setProperty('--prep-h', full + 'px');
   }
   fixInPrepFit();
 }
