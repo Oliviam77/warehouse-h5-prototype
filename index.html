@@ -750,7 +750,8 @@
   #inPrepSheet .st .x{margin-left:auto;width:26px;height:26px;border-radius:50%;background:#E6EDF4;color:#4A6076;font-size:13px;border:none;cursor:pointer;font-family:inherit;}
   #inPrepSheet .prep-items{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
   #inPrepSheet .prep-items-in{justify-content:flex-start;}
-  #inPrepSheet .prep-items-in{min-height:100%;box-sizing:border-box;flex:none;}
+  #inPrepSheet .prep-items-in{min-height:0;box-sizing:border-box;flex:none;}
+  #inPrepSheet .prep-items{flex:0 1 auto;}
   #inPrepSheet .prep-items::-webkit-scrollbar{width:0;height:0;}
 #inPrepSheet .box{background:#fff;border-radius:12px;padding:7px 9px;margin-bottom:9px;}
   #inPrepSheet .item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;background:#F7FAFD;margin-bottom:6px;flex:none;}
@@ -788,7 +789,8 @@
   #inPrepSheet .swrow.off .tt{color:#9DB1C4;font-weight:700;}
   #inPrepSheet .swrow.off .locs{color:#C3D3E2;}
   #inPrepSheet .newloc .k{font-size:12.5px;color:var(--ink-3);margin-bottom:5px;}
-  #inPrepSheet .prep-loc-sheet{margin-bottom:0;}
+  #inPrepSheet .prep-loc-sheet{margin-bottom:0;display:flex;align-items:center;gap:9px;}
+  #inPrepSheet .prep-loc-sheet .prep-loc-field{flex:1;min-width:0;}
   #inPrepSheet .prep-loc-sheet .prep-loc-field{display:block;}
   #inPrepSheet .prep-loc-sheet .input{background:#fff;}
   #inPrepSheet .newloc .k.on{color:var(--brand-deep);font-weight:800;}
@@ -1700,7 +1702,7 @@ function showScreen(name, focusScan = true) {
 function syncDeviceVh() {
   var sh = document.getElementById('inPrepSheet');
   var m = document.getElementById('inPrepMask');
-  if (sh && m && m.classList.contains('show')) { sh.style.setProperty('--prep-h', prepSheetHeight() + 'px'); sh.classList.add('lift'); fixInPrepFit(); }
+  if (sh && m && m.classList.contains('show')) { sh.classList.add('lift'); fitPrepSheetHeight(($('inPrepMask')._pkgs || []).length); }
 }
 function go(name) {
   if (!S.user && name !== 'login') { toast('请先登录', 'err'); return; }
@@ -2333,10 +2335,25 @@ function openInPrep() {
   if (typeof closePrepLocsPop === 'function') closePrepLocsPop();
   S.prepKeepLoc = true;
   S.prepNewLoc = '';
-  sh.style.setProperty('--prep-h', prepSheetHeight() + 'px');
   renderInPrepSheet(pkgs);
-  sh.classList.add('lift');
   $('inPrepMask').classList.add('show');
+  sh.classList.add('lift');
+  fitPrepSheetHeight(pkgs.length);
+}
+/* 弹窗高度自适应：按件数算高度，少量时不再撑满 90% */
+function fitPrepSheetHeight(count) {
+  var sh = $('inPrepSheet'), m = $('inPrepMask');
+  if (!sh || !m) return;
+  count = (typeof count === 'number') ? count : (($('inPrepMask') && $('inPrepMask')._pkgs) || []).length;
+  var full = prepSheetHeight();
+  var maxH = Math.max(220, full - 24);
+  if (count >= 7) {
+    sh.style.setProperty('--prep-h', full + 'px');
+  } else {
+    // 实际内容高度：标题 26 + 每件 70 + 货位框 58 + 按钮 55 + 内边距 26，再留 4px 余量
+    var need = 165 + count * 70 + 4;
+    sh.style.setProperty('--prep-h', Math.min(maxH, Math.max(180, need)) + 'px');
+  }
   fixInPrepFit();
 }
 function fixInPrepFit() {
@@ -2367,6 +2384,7 @@ function renderInPrepSheet(pkgs) {
     '<div class="st"><span class="h">改为待发货</span><span class="c">已选 ' + pkgs.length + ' 件</span><button type="button" class="x" onclick="closeInPrep()">×</button></div>'
     + '<div class="box prep-items"><div class="prep-items-in">' + rows + '</div></div>'
     + '<div class="box newloc prep-loc-sheet">'
+    + '<span class="lead-ic" style="width:24px;height:24px;flex:none;background:#fff;">' + IC.loc + '</span>'
     + '<div class="prep-loc-field' + (locVal ? ' is-set' : '') + '">'
     + (locVal ? '<button type="button" class="prep-loc-clear" id="inPrepLocClear" aria-label="删除货位" onclick="clearInPrepLoc()">×</button>' : '')
     + '<input class="input code" id="prepNewLoc" value="' + escapeRecordText(locVal) + '" placeholder="输入或扫描新货位" aria-label="货位" autocomplete="off" oninput="prepLocInput(this.value)" onkeydown="if(event.key===\'Enter\' && !event.isComposing){event.preventDefault();event.stopPropagation();confirmInPrep();}">'
@@ -2378,7 +2396,7 @@ function renderInPrepSheet(pkgs) {
     + '<div class="btns"><button type="button" class="b g" onclick="closeInPrep()">取消</button>'
     + '<button type="button" class="b p" id="inPrepGoBtn" onclick="confirmInPrep()">确认改为待发货（' + pkgs.length + '）</button></div>';
   $('inPrepMask')._pkgs = pkgs;
-  fixInPrepFit();
+  fitPrepSheetHeight(pkgs.length);
 }
 function toggleInPrepKeep() { /* 已废弃：不再有沿用原货位开关 */ }
 function prepLocInput(v) {
