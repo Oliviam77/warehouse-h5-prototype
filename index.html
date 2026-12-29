@@ -495,7 +495,7 @@
   .pill:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;}
 
   /* ===== 明细清单（可滚动） ===== */
-  .plist{max-height:268px;overflow:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;}
+  .plist{max-height:268px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;margin:0 -2px;padding:2px 5px;}
   .plist::-webkit-scrollbar{width:0;}
   .pl-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line-2);}
   .pl-item:first-child{border-top:none;padding-top:2px;}
