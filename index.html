@@ -728,8 +728,9 @@
   #prepPickDock .pk-cnt{font-size:12.5px;font-weight:700;color:#255575;background:#E8F2F9;border-radius:999px;padding:3px 9px;line-height:1.2;}
   #prepPickDock .pk-ops{margin-left:auto;display:flex;gap:6px;}
   #prepPickDock .pk-clear{height:36px;font-size:12.5px;font-weight:600;color:var(--control-text);background:#fff;border:1px solid var(--control-border);border-radius:8px;padding:0 12px;cursor:pointer;font-family:inherit;}
+  #prepPickDock .pk-clear:disabled{color:#A9B7C5;background:#F4F8FB;border-color:#E3EBF2;cursor:default;}
   #prepPickDock .pk-go{height:36px;border-radius:8px;border:none;background:var(--brand);color:#fff;font-size:12.5px;font-weight:600;padding:0 12px;cursor:pointer;font-family:inherit;}
-  #prepPickDock .pk-go:disabled{background:#E8EFF4;color:#5D7285;cursor:default;}
+  #prepPickDock .pk-go:disabled{background:#E2EAF1;color:#A0AFBD;cursor:default;box-shadow:none;}
   .pl-item.in-prep .chk{margin:0;}
 
   .in-row-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;text-align:right;}
@@ -2138,7 +2139,7 @@ function renderInPrepDock() {
     + '<label class="pk-all"><input type="checkbox" class="chk" id="inPickDockAll" ' + (allOn ? 'checked' : '') + ' onchange="toggleInPrepAll(this.checked)">全选</label>'
     + '<span class="pk-cnt">已选 ' + selCount + ' 件</span>'
     + '<span class="pk-ops">'
-    + '<button type="button" class="pk-clear" onclick="clearInPrepPick()">清空</button>'
+    + '<button type="button" class="pk-clear" ' + (selCount === 0 ? 'disabled' : '') + ' onclick="clearInPrepPick()">清空</button>'
     + '<button type="button" class="pk-go" ' + (selCount === 0 ? 'disabled' : '') + ' onclick="openInPrep()">改为待发货</button>'
     + '</span>'
     + '</div>';
