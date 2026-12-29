@@ -740,9 +740,9 @@
   .prep-undo:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px;}
   /* 弹窗 */
   #inPrepMask{position:absolute;inset:0;background:rgba(10,25,45,.55);z-index:40;display:none;align-items:flex-end;box-sizing:border-box;--prep-top:96px;padding-top:var(--prep-top);}
-  #inPrepMask.show{display:flex;flex-direction:column;}
+  #inPrepMask.show{display:flex;flex-direction:column;justify-content:flex-end;}
   #inPrepSheet{width:100%;background:#F4F8FB;border-radius:18px 18px 0 0;padding:12px 12px 14px;flex:1 1 auto;min-height:0;max-height:none;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;}
-  #inPrepSheet.lift{height:var(--prep-h);flex:0 0 auto;}
+  #inPrepSheet.lift{height:var(--prep-h);flex:0 0 auto;margin-top:auto;}
   #inPrepSheet > .st,#inPrepSheet > .swrow,#inPrepSheet > .locs-inline,#inPrepSheet > .box.newloc,#inPrepSheet > .btns{flex:0 0 auto;}
   #inPrepSheet .st{display:flex;align-items:center;margin-bottom:9px;}
   #inPrepSheet .st .h{font-size:14px;font-weight:800;color:var(--ink);}
