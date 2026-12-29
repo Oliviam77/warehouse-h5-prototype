@@ -3778,9 +3778,11 @@ function submitBatchMove() {
       S.batchMove = [];
       S.batchMoveFail = {};
       saveProtoState();
-      toast('已发起移仓 ' + okCount + ' 件', 'ok');
+      // 先切回库存页（go 里的 showScreen 会清 toast），再在库存页出提示，
+      // 由 go() 里的清屏逻辑触发的上一帧样式可能被覆盖，所以延后一帧再 toast，确保 2.2s 后正常消失
       go('in');
       if (typeof renderIn === 'function') { renderIn(); syncPrepDock(); }
+      setTimeout(function () { toast('已发起移仓 ' + okCount + ' 件', 'ok'); }, 30);
       return;
     }
     // 部分失败：成功的移出列表，失败的保留并标记原因
