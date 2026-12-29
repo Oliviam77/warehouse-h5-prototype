@@ -814,6 +814,7 @@
   #scanLocPanel.show{transform:translate(-50%,-50%) !important;opacity:1 !important;pointer-events:auto !important;}
   #scanLocQuick .qloc{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:4px 10px;border-radius:8px;border:1px solid var(--control-border);background:#fff;color:var(--control-text);font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.3px;}
   #scanLocQuick .qloc:active{background:var(--brand-tint);border-color:#A6C4DA;}
+  #scanLocQuick .qloc.on{background:var(--brand-tint);border-color:var(--brand);color:var(--brand-deep);box-shadow:0 0 0 2px rgba(29,106,158,.16);}
 </style>
 </head>
 <body>
@@ -1195,7 +1196,7 @@
     <svg class="ui-icon" aria-hidden="true" focusable="false" style="width:20px;height:20px;color:var(--brand-2);flex:none;"><use href="#pda-icon-scan"/></svg>
     <input class="input code" id="scanLocInput" placeholder="扫描或输入货位，如 B-02-03" autocomplete="off"
       style="flex:1;min-width:0;height:38px;border:none;background:transparent;box-shadow:none;padding:0;font-size:16px;font-weight:700;letter-spacing:.6px;"
-      oninput="syncScanLocClear()"
+      oninput="syncScanLocClear();markScanLocQuick()"
       onkeydown="if(event.key==='Enter' && !event.isComposing)confirmScanLoc()">
     <button type="button" id="scanLocInputClear" aria-label="清空输入" onclick="clearScanLocInput()"
       style="flex:none;display:none;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:none;background:#D5E0EA;color:#fff;font-size:13px;line-height:1;cursor:pointer;padding:0;font-family:inherit;">×</button>
@@ -1995,8 +1996,7 @@ function openPrepUniformScan() {
   S_scanLocCtx = 'uniform';
   var vals = ['B-02-03', 'B-02-01', 'C-01-05'];
   var q = $('scanLocQuick');
-  if (q) q.innerHTML = vals.map(function (v) { return '<button type="button" class="qloc" onclick="pickScanLoc(\'' + v + '\')">' + v + '</button>'; }).join('');
-  var cur = (S.prepUniformLoc || '').trim().toUpperCase();
+  renderScanLocQuick(vals, (S.prepUniformLoc || '').trim().toUpperCase());
   var inp = $('scanLocInput'); if (inp) { inp.value = cur; }
   syncScanLocClear();
   $('scanLocMask').classList.add('show');
@@ -2353,8 +2353,7 @@ function openScanLoc() {
   if (S.prepKeepLoc) { toast('请先关闭「沿用原货位」再扫描新货位', 'err'); return; }
   S_scanLocCtx = 'prep';
   var vals = ['B-02-03', 'B-02-01', 'C-01-05'];
-  var q = $('scanLocQuick');
-  if (q) q.innerHTML = vals.map(function (v) { return '<button type="button" class="qloc" onclick="pickScanLoc(\'' + v + '\')">' + v + '</button>'; }).join('');
+  renderScanLocQuick(vals, '');
   var inp = $('scanLocInput');
   if (inp) inp.value = '';
   $('scanLocMask').classList.add('show');
@@ -2371,6 +2370,26 @@ function closeScanLoc() {
   var c = $('scanLocClear'); if (c) c.style.display = 'none';
   var x = $('scanLocInputClear'); if (x) x.style.display = 'none';
 }
+function renderScanLocQuick(vals, cur) {
+  var q = $('scanLocQuick');
+  if (!q) return;
+  var c = (cur || '').trim().toUpperCase();
+  q.innerHTML = vals.map(function (v) {
+    var on = v.toUpperCase() === c;
+    return '<button type="button" class="qloc' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="pickScanLoc(\'' + v + '\')">' + v + '</button>';
+  }).join('');
+}
+function markScanLocQuick() {
+  var inp = $('scanLocInput');
+  if (!inp) return;
+  var c = (inp.value || '').trim().toUpperCase();
+  var q = $('scanLocQuick'); if (!q) return;
+  q.querySelectorAll('.qloc').forEach(function (b) {
+    var on = b.textContent.trim().toUpperCase() === c;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
 function syncScanLocClear() {
   var inp = $('scanLocInput'), x = $('scanLocInputClear');
   if (!inp || !x) return;
@@ -2380,6 +2399,7 @@ function clearScanLocInput() {
   var inp = $('scanLocInput');
   if (inp) { inp.value = ''; }
   syncScanLocClear();
+  markScanLocQuick();
   if (inp) inp.focus();
 }
 function simScanLoc(v) {
@@ -3696,8 +3716,7 @@ function pickBatchMoveWh(w) {
 function openBatchMoveLocScan() {
   S_scanLocCtx = 'batchmove';
   var vals = ['B-02-03', 'B-02-01', 'C-01-05'];
-  var q = $('scanLocQuick');
-  if (q) q.innerHTML = vals.map(function (v) { return '<button type="button" class="qloc" onclick="pickScanLoc(\'' + v + '\')">' + v + '</button>'; }).join('');
+  renderScanLocQuick(vals, (S.batchMoveTarget.loc || '').trim().toUpperCase());
   var inp = $('scanLocInput'); if (inp) inp.value = S.batchMoveTarget.loc || '';
   syncScanLocClear();
   $('scanLocMask').classList.add('show');
