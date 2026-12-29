@@ -2384,7 +2384,7 @@ function renderInPrepSheet(pkgs) {
     var t = inboundTypeFor(p);
     return '<div class="item"><span class="n">' + (i + 1) + '</span><div class="main"><div class="l1">'
       + '<span class="no">' + escapeRecordText(p.no) + '</span>' + inboundTypeHtml(p)
-      + '</div><div class="lo">' + escapeRecordText(p.type || '') + ' · <b>' + escapeRecordText(p.loc || '—') + '</b></div></div></div>';
+      + '</div><div class="lo">' + escapeRecordText(p.type || '') + ' <b>' + escapeRecordText(p.loc || '—') + '</b></div></div></div>';
   }).join('');
   var locVal = (S.prepNewLoc || '').trim().toUpperCase();
   $('inPrepSheet').innerHTML =
