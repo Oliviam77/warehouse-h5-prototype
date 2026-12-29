@@ -2017,8 +2017,7 @@ function prepScanResultHtml() {
   var m = S.prepScanMsg;
   if (!m || S.inTab !== 'prep') return '';
   return '<div class="prep-scan-result ' + (m.kind === 'ok' ? 'ok' : 'err') + '" id="prepScanResult">'
-    + '<span class="ic">' + (m.kind === 'ok' ? '✓' : '!') + '</span>'
-    + '<span class="msg">' + escapeRecordText(m.text) + '</span>'
+    + '<span class="msg">' + escapeRecordText(m.text) + (m.kind === 'ok' ? '' : '<span class="ic">!</span>') + '</span>'
     + (m.action ? '<button type="button" class="btn btn-ghost" onclick="' + m.action.onclick + '">' + escapeRecordText(m.action.label) + '</button>' : '')
     + '<button type="button" class="btn btn-ghost" onclick="closePrepScanMsg()">关闭</button>'
     + '</div>';
