@@ -553,7 +553,7 @@
   .bm-loc-btn .scan-ic{margin-left:auto;color:#8FA5BA;display:flex;}
   .bm-loc-btn .scan-ic svg{width:17px;height:17px;}
   .bm-wh-wrap{position:relative;}
-  .bm-wh-list{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:5;display:flex;flex-direction:column;background:#fff;border:1px solid var(--control-border);border-radius:11px;box-shadow:0 14px 34px rgba(15,23,42,.20),0 2px 6px rgba(15,23,42,.08);overflow:hidden;padding:4px 0;box-sizing:border-box;}
+  .bm-wh-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:6;display:flex;flex-direction:column;background:#fff;border:1px solid var(--control-border);border-radius:11px;box-shadow:0 14px 34px rgba(15,23,42,.20),0 2px 6px rgba(15,23,42,.08);overflow:hidden;padding:4px 0;box-sizing:border-box;}
   .bm-wh-list button{display:flex;align-items:center;gap:8px;width:100%;height:43px;padding:0 12px;background:#fff;border:none;border-top:1px solid #EDF2F7;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;box-sizing:border-box;}
   .bm-wh-list button:first-child{border-top:none;}
   .bm-wh-list button .tick{margin-left:auto;color:var(--brand);font-weight:800;display:none;}
@@ -3638,6 +3638,12 @@ function openBatchMoveSheet() {
   renderBatchMoveSheet();
   $('bmSheetMask').classList.add('show');
   $('bmSheet').classList.add('show');
+  $('bmSheet').onclick = function (e) {
+    if (!S.batchMoveWhOpen) return;
+    if (e.target.closest('.bm-wh-list') || e.target.closest('#bmWhBtn')) return;
+    closeBatchMoveWh();
+  };
+  $('bmSheetMask').onclick = function () { if (S.batchMoveWhOpen) closeBatchMoveWh(); closeBatchMoveSheet(); };
 }
 function closeBatchMoveSheet() {
   $('bmSheetMask').classList.remove('show');
@@ -3674,6 +3680,7 @@ function renderBatchMoveSheet(submitting) {
     + '<button type="button" class="b p" id="bmSubmitBtn" onclick="submitBatchMove()" ' + (t.wh && !submitting ? '' : 'disabled') + '>' + (submitting ? '提交中…' : '确认移仓') + '</button></div>';
 }
 function toggleBatchMoveWh() { S.batchMoveWhOpen = !S.batchMoveWhOpen; renderBatchMoveSheet(); }
+function closeBatchMoveWh() { if (S.batchMoveWhOpen) { S.batchMoveWhOpen = false; renderBatchMoveSheet(); } }
 function pickBatchMoveWh(w) {
   S.batchMoveTarget.wh = w;
   S.batchMoveWhOpen = false;
