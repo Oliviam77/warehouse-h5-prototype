@@ -565,9 +565,8 @@
   .bm-wh-list button .tick{margin-left:auto;color:var(--brand);font-weight:800;display:none;}
   .bm-wh-list button.on{background:#EAF4FC;color:var(--brand-deep);}
   .bm-wh-list button.on .tick{display:inline;}
-  .bm-wh-list button.disabled{color:#A3B1BE;background:#F5F8FA;cursor:not-allowed;}
+  .bm-wh-list button.disabled{color:#A3B1BE;background:#fff;cursor:not-allowed;}
   .bm-wh-list button.disabled .cur{margin-left:auto;font-size:11px;font-weight:500;color:#9AA9B8;}
-  .bm-wh-list button.disabled .tick.cur-tick{margin-left:6px;display:inline;color:#A3B1BE;}
   .bm-sheet-btns{display:flex;gap:9px;margin-top:14px;}
   .bm-sheet-btns .b{flex:1;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;white-space:nowrap;font-family:inherit;cursor:pointer;border:none;}
   .bm-sheet-btns .b.g{background:#fff;color:var(--brand);border:1px solid #B7D2EA;}
@@ -3689,7 +3688,7 @@ function renderBatchMoveSheet(submitting) {
   var whRows = BM_WAREHOUSES.map(function (w) {
     var isCur = w === curWh;
     var on = t.wh === w;
-    return '<button type="button" class="' + (isCur ? 'disabled' : '') + (on ? ' on' : '') + '"' + (isCur ? ' disabled' : ' onclick="pickBatchMoveWh(\'' + w + '\')"') + '><span>' + w + '</span>' + (isCur ? '<span class="cur">当前仓</span>' : '') + '<span class="tick' + (isCur ? ' cur-tick' : '') + '">✓</span></button>';
+    return '<button type="button" class="' + (isCur ? 'disabled' : '') + (on ? ' on' : '') + '"' + (isCur ? ' disabled' : ' onclick="pickBatchMoveWh(\'' + w + '\')"') + '><span>' + w + '</span>' + (isCur ? '<span class="cur">当前仓</span>' : '<span class="tick">✓</span>') + '</button>';
   }).join('');
   $('bmSheet').innerHTML =
     '<div class="bm-hd"><span class="t">确认发起移仓</span><button type="button" class="x" onclick="closeBatchMoveSheet()">×</button></div>'
