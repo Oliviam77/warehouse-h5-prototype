@@ -534,8 +534,11 @@
   .bm-actions .btn:disabled{background:#E8EFF4;color:#98A9B8;box-shadow:none;}
   .bm-sheet-mask{position:absolute;inset:0;background:rgba(10,25,45,.55);z-index:40;display:none;}
   .bm-sheet-mask.show{display:block;}
-  .bm-sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#F4F8FB;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;display:none;max-height:76%;overflow-y:auto;overflow-x:hidden;}
+  .bm-sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#F4F8FB;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;display:none;max-height:76%;overflow-y:visible;overflow-x:hidden;}
   .bm-sheet.show{display:block;}
+  .bm-sheet.show.wh-open{max-height:96%;overflow-y:visible;}
+  .bm-sheet.show.wh-open .bm-wh-list{position:static;margin-top:6px;}
+  .bm-sheet.show.wh-open .bm-hd{position:sticky;top:0;z-index:7;background:#F4F8FB;}
   .bm-sheet .bm-hd{display:flex;align-items:center;margin-bottom:10px;}
   .bm-sheet .bm-hd .t{font-size:15px;font-weight:800;color:var(--ink);}
   .bm-sheet .bm-hd .x{margin-left:auto;width:26px;height:26px;border-radius:50%;background:#E6EDF4;color:#4A6076;font-size:15px;border:none;cursor:pointer;font-family:inherit;}
@@ -3648,6 +3651,7 @@ function openBatchMoveSheet() {
 function closeBatchMoveSheet() {
   $('bmSheetMask').classList.remove('show');
   $('bmSheet').classList.remove('show');
+  $('bmSheet').classList.remove('wh-open');
   S.batchMoveWhOpen = false;
   if (S.page === 'batch-move') { var el = $('bmScan'); if (el) el.focus(); }
 }
@@ -3678,13 +3682,9 @@ function renderBatchMoveSheet(submitting) {
     + '</div>'
     + '<div class="bm-sheet-btns"><button type="button" class="b g" onclick="closeBatchMoveSheet()">取消</button>'
     + '<button type="button" class="b p" id="bmSubmitBtn" onclick="submitBatchMove()" ' + (t.wh && !submitting ? '' : 'disabled') + '>' + (submitting ? '提交中…' : '确认移仓') + '</button></div>';
-  // 浮层展开后：把抽屉滚到底，保证 5 个仓库全部可见（列表在触发器正下方，抽屉内滚动）
-  if (open) {
-    var shEl = $('bmSheet');
-    if (shEl) shEl.scrollTop = shEl.scrollHeight;
-    var listEl = $('bmWhList');
-    if (listEl) { var lr = listEl.getBoundingClientRect(), sr = shEl.getBoundingClientRect(); if (lr.bottom > sr.bottom) shEl.scrollTop += (lr.bottom - sr.bottom + 8); }
-  }
+  // 浮层展开时抽屉临时撑高，保证 5 个仓库全部可见，同时标题/汇总条保持不动
+  var shEl = $('bmSheet');
+  if (shEl) shEl.classList.toggle('wh-open', open);
 }
 function toggleBatchMoveWh() { S.batchMoveWhOpen = !S.batchMoveWhOpen; renderBatchMoveSheet(); }
 function closeBatchMoveWh() { if (S.batchMoveWhOpen) { S.batchMoveWhOpen = false; renderBatchMoveSheet(); } }
