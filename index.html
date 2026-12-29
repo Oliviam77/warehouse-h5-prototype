@@ -824,6 +824,12 @@
   .bm-loc-btn .lm-tr-act{flex:none;height:26px;line-height:24px;padding:0 9px;border-radius:7px;border:1px solid #B9DFC9;background:#fff;color:#176041;font-size:12px;font-weight:600;cursor:pointer;}
   .bm-loc-btn .lm-del{flex:none;width:20px;height:20px;border-radius:50%;background:#D7E3DC;color:#4E6559;font-size:13px;line-height:20px;text-align:center;cursor:pointer;position:relative;font-family:inherit;}
   .bm-loc-btn .lm-del::after{content:"";position:absolute;inset:-8px;}
+  /* 待发货货位输入框：右侧内嵌扫码按钮（点输入框=键盘/实体扫码，点图标=唤起扫描货位） */
+  .prep-loc-field{position:relative;flex:1;min-width:0;}
+  .prep-loc-field .input{height:32px;font-size:13.5px;padding:0 36px 0 9px;box-sizing:border-box;}
+  .prep-loc-scan{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:none;background:transparent;border-radius:8px;display:grid;place-items:center;color:#8FA5BA;cursor:pointer;padding:0;}
+  .prep-loc-scan svg{width:16px;height:16px;display:block;}
+  .prep-loc-scan:active{background:#EAF3FA;color:var(--brand);}
 </style>
 </head>
 <body>
@@ -1974,12 +1980,14 @@ function prepLocModeHtml() {
   return '<div class="card" id="prepLocMode" style="padding:10px 12px;margin-bottom:10px;">'
     + '<div style="display:flex;align-items:center;gap:9px;">'
     + '<span class="lead-ic" style="width:24px;height:24px;">' + IC.loc + '</span>'
-    + '<div style="min-width:0;flex:1;">'
+    + '<div class="prep-loc-field">'
     + '<input class="input code" id="prepNewLoc" value="' + escapeRecordText(v) + '"'
     + ' placeholder="输入或扫描新货位" aria-label="新货位" autocomplete="off"'
-    + ' style="height:32px;font-size:13.5px;padding:0 9px;"'
     + ' oninput="onPrepLocInput(this.value)"'
     + ' onkeydown="if(event.key===\'Enter\' && !event.isComposing){event.preventDefault();event.stopPropagation();confirmPrepLocInput();}">'
+    + '<button type="button" class="prep-loc-scan" id="prepLocScan" aria-label="扫描货位" onclick="openPrepUniformScan()">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg>'
+    + '</button>'
     + '</div>'
     + '</div>'
     + '</div>';
