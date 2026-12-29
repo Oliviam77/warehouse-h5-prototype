@@ -788,6 +788,9 @@
   #inPrepSheet .swrow.off .tt{color:#9DB1C4;font-weight:700;}
   #inPrepSheet .swrow.off .locs{color:#C3D3E2;}
   #inPrepSheet .newloc .k{font-size:12.5px;color:var(--ink-3);margin-bottom:5px;}
+  #inPrepSheet .prep-loc-sheet{margin-bottom:0;}
+  #inPrepSheet .prep-loc-sheet .prep-loc-field{display:block;}
+  #inPrepSheet .prep-loc-sheet .input{background:#fff;}
   #inPrepSheet .newloc .k.on{color:var(--brand-deep);font-weight:800;}
   #inPrepSheet .newloc .k em{font-style:normal;color:#B42318;margin-left:2px;}
   #inPrepSheet .frow{display:flex;gap:7px;}
@@ -2359,49 +2362,54 @@ function renderInPrepSheet(pkgs) {
       + '<span class="no">' + escapeRecordText(p.no) + '</span>' + inboundTypeHtml(p)
       + '</div><div class="lo">' + escapeRecordText(p.type || '') + ' · <b>' + escapeRecordText(p.loc || '—') + '</b></div></div></div>';
   }).join('');
+  var locVal = (S.prepNewLoc || '').trim().toUpperCase();
   $('inPrepSheet').innerHTML =
     '<div class="st"><span class="h">改为待发货</span><span class="c">已选 ' + pkgs.length + ' 件</span><button type="button" class="x" onclick="closeInPrep()">×</button></div>'
     + '<div class="box prep-items"><div class="prep-items-in">' + rows + '</div></div>'
-    + '<div class="swrow' + (keep ? '' : ' off') + '"><span class="tt">沿用原货位</span>'
-    + '<span class="swr"><span class="locs' + (prepLocList(pkgs).length > 2 ? ' more' : '') + '"' + (prepLocList(pkgs).length > 2 ? ' onclick="togglePrepLocsPop(event)"' : '') + '>' + escapeRecordText(prepLocSummary(pkgs)) + (prepLocList(pkgs).length > 2 ? (S_prepLocsOpen ? ' ▴' : ' ▾') : '') + '</span><span class="sw' + (keep ? ' on' : '') + '" id="prepSw" onclick="toggleInPrepKeep()"></span></span></div>'
-    + (prepLocList(pkgs).length > 2 && S_prepLocsOpen
-      ? '<div class="locs-inline" id="prepLocsInline">'
-        + prepLocCounts(pkgs).map(function (c) {
-            return '<div class="li-row"><span class="li-loc">' + escapeRecordText(c.loc) + '</span><span class="li-n">' + c.n + ' 件</span></div>';
-          }).join('')
-        + '</div>'
-      : '')
-    + '<div class="box newloc"><div class="k' + (keep ? '' : ' on') + '">新货位' + (keep ? '' : '<em>*</em>') + '</div><div class="frow">'
-    + '<input class="fld" id="prepNewLoc" value="' + escapeRecordText(keep ? '' : (S.prepNewLoc || '')) + '" placeholder="' + (keep ? '沿用原货位 · 不可编辑' : '输入新货位，如 B-02-03') + '" ' + (keep ? 'disabled' : '') + ' autocomplete="off" oninput="prepLocInput(this.value)">'
-    + '<button type="button" class="scanbtn" id="prepScanBtn" ' + (keep ? 'disabled' : '') + ' onclick="scanInPrepLoc()" title="扫码">'
-    + '<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg></button>'
-    + '</div></div>'
+    + '<div class="box newloc prep-loc-sheet">'
+    + '<div class="prep-loc-field' + (locVal ? ' is-set' : '') + '">'
+    + (locVal ? '<button type="button" class="prep-loc-clear" id="inPrepLocClear" aria-label="删除货位" onclick="clearInPrepLoc()">×</button>' : '')
+    + '<input class="input code" id="prepNewLoc" value="' + escapeRecordText(locVal) + '" placeholder="输入或扫描新货位" aria-label="货位" autocomplete="off" oninput="prepLocInput(this.value)" onkeydown="if(event.key===\'Enter\' && !event.isComposing){event.preventDefault();event.stopPropagation();confirmInPrep();}">'
+    + '<button type="button" class="prep-loc-scan" id="prepScanBtn" aria-label="扫描货位" onclick="scanInPrepLoc()">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M10 7v10M12.6 7v10M15.2 7v10"/></svg>'
+    + '</button>'
+    + '</div>'
+    + '</div>'
     + '<div class="btns"><button type="button" class="b g" onclick="closeInPrep()">取消</button>'
-    + '<button type="button" class="b p" ' + (keep ? '' : 'disabled') + ' onclick="confirmInPrep()">确认改为待发货（' + pkgs.length + '）</button></div>';
+    + '<button type="button" class="b p" id="inPrepGoBtn" onclick="confirmInPrep()">确认改为待发货（' + pkgs.length + '）</button></div>';
   $('inPrepMask')._pkgs = pkgs;
-  var goBtn = document.querySelector('#inPrepSheet .btns .b.p');
-  if (goBtn) goBtn.disabled = keep ? false : !(S.prepNewLoc || '').trim();
   fixInPrepFit();
 }
-function toggleInPrepKeep() {
-  S.prepKeepLoc = !S.prepKeepLoc;
-  if (!S.prepKeepLoc) { S.prepNewLoc = ''; S_prepLocsOpen = false; }
-  var pkgs = $('inPrepMask')._pkgs || [];
-  renderInPrepSheet(pkgs);
-  if (!S.prepKeepLoc) { var inp = $('prepNewLoc'); if (inp) inp.focus(); }
-}
+function toggleInPrepKeep() { /* 已废弃：不再有沿用原货位开关 */ }
 function prepLocInput(v) {
-  S.prepNewLoc = v;
-  var goBtn = document.querySelector('#inPrepSheet .btns .b.p');
-  if (goBtn) goBtn.disabled = !v.trim();
+  var val = String(v || '').trim().toUpperCase();
+  S.prepNewLoc = val;
+  var field = document.querySelector('#inPrepSheet .prep-loc-field');
+  if (field) field.classList.toggle('is-set', !!val);
+  var inp = $('prepNewLoc');
+  if (inp && inp.value !== val) inp.value = val;
+  if (inp) inp.style.textTransform = '';
+  var clearBtn = $('inPrepLocClear');
+  if (!!val !== !!clearBtn) {
+    if (val) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'prep-loc-clear'; b.id = 'inPrepLocClear';
+      b.setAttribute('aria-label', '删除货位'); b.textContent = '×';
+      b.onclick = clearInPrepLoc;
+      if (field) field.insertBefore(b, inp);
+    } else if (clearBtn) clearBtn.remove();
+  }
+}
+function clearInPrepLoc() {
+  S.prepNewLoc = '';
+  renderInPrepSheet(($('inPrepMask') && $('inPrepMask')._pkgs) || []);
+  var inp = $('prepNewLoc'); if (inp) inp.focus();
 }
 function scanInPrepLoc() {
-  /* 打开扫码弹窗：PDA 硬件扫描头扫到条码后由 onScan 回调 */
   openScanLoc();
 }
 var S_scanLocCtx = null;
 function openScanLoc() {
-  if (S.prepKeepLoc) { toast('请先关闭「沿用原货位」再扫描新货位', 'err'); return; }
   S_scanLocCtx = 'prep';
   var vals = ['B-02-03', 'B-02-01', 'C-01-05'];
   renderScanLocQuick(vals, '');
@@ -2495,14 +2503,13 @@ function confirmInPrep() {
   var u = S.user; if (!u) return;
   var pkgs = $('inPrepMask')._pkgs || [];
   var time = nowStr();
-  if (S.prepKeepLoc !== false) {
-    pkgs.forEach(function (p) { p.st = '待发货'; p.tm = time; p.prepLoc = p.loc || ''; p.trace.unshift([time, u.wh, '改为待发货', '沿用原货位 ' + (p.loc || '—') + '，操作人 ' + u.name]); });
-  } else {
-    var loc = ($('prepNewLoc').value || '').trim().toUpperCase();
-    if (!loc) { toast('请填写新货位', 'err'); var el = $('prepNewLoc'); if (el) el.focus(); return; }
+  var loc = (($('prepNewLoc') || {}).value || S.prepNewLoc || '').trim().toUpperCase();
+  if (loc) {
     pkgs.forEach(function (p) { p.st = '待发货'; p.loc = loc; p.tm = time; p.prepLoc = loc; p.trace.unshift([time, u.wh, '改为待发货', '新货位 ' + loc + '，操作人 ' + u.name]); });
-    S.prepNewLoc = '';
+  } else {
+    pkgs.forEach(function (p) { p.st = '待发货'; p.tm = time; p.prepLoc = p.loc || ''; p.trace.unshift([time, u.wh, '改为待发货', '沿用原货位 ' + (p.loc || '—') + '，操作人 ' + u.name]); });
   }
+  S.prepNewLoc = '';
   S.prepPick = {};
   $('inPrepMask')._pkgs = [];
   closeInPrep();
