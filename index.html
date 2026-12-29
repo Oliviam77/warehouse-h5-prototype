@@ -665,6 +665,7 @@
   .toast.ok{background:var(--brand);}
   /* 批量移仓页：提示条抬高到页面中下部的空白处，不压住「发起移仓」按钮 */
   .toast.err{background:rgba(180,35,24,.97);}
+  .toast.warn{background:rgba(194,96,15,.97);}
   /* 批量移仓页：提示条（成功/错误）统一放到页面中下部空白处，不压「发起移仓」按钮 */
 /* ===== 空态 ===== */
   .empty{text-align:center;padding:36px 16px;color:var(--ink-3);}
@@ -3581,7 +3582,7 @@ function scanBatchMove(noArg) {
   }
   var list = batchMoveList();
   if (list.some(function (x) { return x.pkg.no === p.no; })) {
-    toast('该单号已在待移仓列表中', 'err');
+    toast('该单号已在待移仓列表中', 'warn');
     buzz(80); scan.value = ''; scan.focus();
     return;
   }
