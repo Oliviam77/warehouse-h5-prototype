@@ -1528,11 +1528,12 @@ function toast(msg, kind) {
   el.className = 'toast show' + (kind ? (' ' + kind) : '');
   if (bm) {
     // 批量移仓页（未开抽屉）：提示条贴到「发起移仓」按钮正上方约 12px，随按钮位置自适应
-    var btn = document.querySelector('#scr-batch-move .bm-actions .btn');
+    var btn = document.querySelector('#scr-batch-move .bm-actions');
     var off = 20;
     if (btn) {
-      var br = btn.getBoundingClientRect(), dr = dev.getBoundingClientRect();
-      off = Math.max(12, Math.round(dr.bottom - br.top + 12));
+      // 贴到按钮栏（含其上 12px 内边距）正上方，留 12px 间距；按视口底边算，position:fixed 相对视口
+      var br = btn.getBoundingClientRect();
+      off = Math.max(12, Math.round(window.innerHeight - br.top));
     }
     el.style.transition = 'none';
     el.style.position = 'fixed';
