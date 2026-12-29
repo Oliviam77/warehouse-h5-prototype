@@ -2003,8 +2003,8 @@ function doDeletePrepUniformLoc() {
 function openPrepUniformScan() {
   S_scanLocCtx = 'uniform';
   var vals = ['B-02-03', 'B-02-01', 'C-01-05'];
-  var q = $('scanLocQuick');
-  renderScanLocQuick(vals, (S.prepUniformLoc || '').trim().toUpperCase());
+  var cur = (S.prepUniformLoc || '').trim().toUpperCase();
+  renderScanLocQuick(vals, cur);
   var inp = $('scanLocInput'); if (inp) { inp.value = cur; }
   syncScanLocClear();
   $('scanLocMask').classList.add('show');
@@ -2381,7 +2381,7 @@ function closeScanLoc() {
 function renderScanLocQuick(vals, cur) {
   var q = $('scanLocQuick');
   if (!q) return;
-  var c = (cur || '').trim().toUpperCase();
+  var c = String(cur == null ? '' : cur).trim().toUpperCase();
   q.innerHTML = vals.map(function (v) {
     var on = v.toUpperCase() === c;
     return '<button type="button" class="qloc' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="pickScanLoc(\'' + v + '\')">' + v + '</button>';
