@@ -3548,8 +3548,9 @@ function batchMoveList() {
   return Array.isArray(S.batchMove) ? S.batchMove : [];
 }
 function openBatchMove() {
-  S.batchMove = [];
-  saveProtoState();
+  // 保留已保存的待移仓列表（从本地状态恢复的包裹）；仅当没有时为空
+  S.batchMove = (S.batchMove || []).filter(function (x) { return x.pkg && x.pkg.st === '已入库'; });
+  S.batchMoveFail = {};
   var whList = (S.user && S.user.wh) || '';
   var defWh = '';
   for (var wi = 0; wi < BM_WAREHOUSES.length; wi++) { if (BM_WAREHOUSES[wi] !== whList) { defWh = BM_WAREHOUSES[wi]; break; } }
@@ -5128,19 +5129,11 @@ function autoLogin() {
   S.stats = { in: 0, out: 0, sign: 0 };
   $('tbActions').style.display = 'flex';
   $('tabbar').style.display = 'flex';
-  if (S._batchMoveRestored && batchMoveList().length) {
-    S._batchMoveRestored = false;
-    S.batchMoveFail = {};
-    S.batchMoveWhOpen = false;
-    var wl = (S.user && S.user.wh) || '';
-    var dw = '';
-    for (var wi2 = 0; wi2 < BM_WAREHOUSES.length; wi2++) { if (BM_WAREHOUSES[wi2] !== wl) { dw = BM_WAREHOUSES[wi2]; break; } }
-    S.batchMoveTarget = { wh: dw, loc: '' };
-    $('bmScan').value = '';
-    go('batch-move');
-    renderBatchMove();
-    return;
-  }
+  // 刷新后统一回工作台；已保存的待移仓列表仍保留，下次进入「批量移仓」时才回显
+  S._batchMoveRestored = false;
+  S.batchMoveFail = {};
+  S.batchMoveWhOpen = false;
+  $('bmScan').value = '';
   go('home');
 }
 
