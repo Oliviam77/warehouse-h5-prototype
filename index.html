@@ -661,12 +661,10 @@
   #device.sheet-open .toast{bottom:auto;top:74px;transform:translateX(-50%) translateY(-8px);}
   #device.sheet-open .toast.show{transform:translateX(-50%) translateY(0);}
   .toast.ok{background:var(--brand);}
+  /* 批量移仓页：提示条抬高到页面中下部的空白处，不压住「发起移仓」按钮 */
   .toast.err{background:rgba(180,35,24,.97);}
-  /* 批量移仓页：提示条放页面中下方（按钮栏上方留白处），不压住「发起移仓」按钮 */
-  #device:has(#scr-batch-move.active) .toast{bottom:auto;top:46%;transform:translateX(-50%) translateY(-50%) translateY(8px);}
-  #device:has(#scr-batch-move.active) .toast.show{transform:translateX(-50%) translateY(-50%);}
-
-  /* ===== 空态 ===== */
+  /* 批量移仓页：提示条（成功/错误）统一放到页面中下部空白处，不压「发起移仓」按钮 */
+/* ===== 空态 ===== */
   .empty{text-align:center;padding:36px 16px;color:var(--ink-3);}
   .empty .ill{width:68px;height:68px;margin:0 auto 15px;border-radius:19px;background:var(--brand-tint);color:var(--brand);border:1px solid var(--control-border);display:grid;place-items:center;}
   .empty .ill svg{width:34px;height:34px;}
@@ -1523,9 +1521,37 @@ var toastTimer = null;
 function toast(msg, kind) {
   var el = $('toast');
   el.textContent = msg;
+  var bmScr = document.getElementById('scr-batch-move');
+  var dev = document.getElementById('device');
+  var sheetOpen = [dev, $('bmSheetMask'), $('bmExitMask'), $('bmResultMask')].some(function (n) { return !!(n && /\bsheet-open\b|\bshow\b/.test(n.className || '')); });
+  var bm = !!(bmScr && /\bactive\b/.test(bmScr.className) && !sheetOpen);
   el.className = 'toast show' + (kind ? (' ' + kind) : '');
+  if (bm) {
+    // 批量移仓页（未开抽屉）：提示条贴到「发起移仓」按钮正上方约 12px，随按钮位置自适应
+    var btn = document.querySelector('#scr-batch-move .bm-actions .btn');
+    var off = 20;
+    if (btn) {
+      var br = btn.getBoundingClientRect(), dr = dev.getBoundingClientRect();
+      off = Math.max(12, Math.round(dr.bottom - br.top + 12));
+    }
+    el.style.transition = 'none';
+    el.style.position = 'fixed';
+    el.style.left = '50%';
+    el.style.transform = 'translateX(-50%)';
+    el.style.opacity = '1';
+    el.style.top = 'auto';
+    el.style.bottom = off + 'px';
+    if (dev) dev.classList.add('bm-up');
+  } else {
+    el.style.transition = ''; el.style.position = ''; el.style.left = ''; el.style.transform = ''; el.style.opacity = ''; el.style.top = ''; el.style.bottom = '';
+    if (dev) dev.classList.remove('bm-up');
+  }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { el.className = 'toast'; }, 2200);
+  toastTimer = setTimeout(function () {
+    el.className = 'toast';
+    if (dev) dev.classList.remove('bm-up');
+    el.style.transition = ''; el.style.position = ''; el.style.left = ''; el.style.transform = ''; el.style.opacity = ''; el.style.top = ''; el.style.bottom = '';
+  }, 2200);
 }
 function findPkg(no) {
   no = (no || '').trim();
@@ -1596,6 +1622,7 @@ function showScreen(name, focusScan = true) {
   $('screens').scrollTop = 0;
   clearTimeout(toastTimer);
   $('toast').className = 'toast';
+  document.getElementById('device').classList.remove('bm-up');
   S.page = name;
   var __dock = document.getElementById('prepPickDock'); if (__dock) { __dock.classList.remove('show'); }
   var meta = {
