@@ -2237,8 +2237,15 @@ function syncPrepDock() {
   if (!dock) return;
   var u = S.user;
   var on = S.page === 'in' && S.inTab === 'all' && S.inView === 'list' && !!u;
-  dock.innerHTML = on ? renderInPrepDock() : '';
-  dock.classList.toggle('show', !!on);
+  var selCount = 0;
+  if (on) {
+    var list = PKGS.filter(function (p) { return p.st === '已入库' && p.wh === u.wh; });
+    selCount = list.filter(function (p) { return S.prepPick[p.no]; }).length;
+  }
+  // 只有勾选了至少一件时才显示批量操作栏；未勾选时隐藏
+  var show = on && selCount > 0;
+  dock.innerHTML = show ? renderInPrepDock() : '';
+  dock.classList.toggle('show', show);
 }
 
 /* ==================== 待发货 · 撤回至在库 ==================== */
