@@ -5075,7 +5075,8 @@ function saveProtoState() {
     PKGS.forEach(function (p) {
       d[p.no] = { st: p.st, wh: p.wh, loc: p.loc, tm: p.tm, inboundType: p.inboundType || '', trace: (p.trace || []).slice(0, 30) };
     });
-    var payload = JSON.stringify({ pkgs: d, batchMove: batchMoveList().map(function (x) { return x.pkg.no; }), savedAt: Date.now() });
+    var bmNos = batchMoveList().map(function (x) { return x.pkg.no; });
+    var payload = JSON.stringify({ pkgs: d, batchMove: bmNos.length ? bmNos : undefined, savedAt: Date.now() });
     localStorage.setItem(PROTOTYPE_STATE_KEY, payload);
     window.name = 'pda_proto_state_v1|' + payload;
   } catch (e) {
@@ -5102,14 +5103,15 @@ function loadProtoState() {
         if (Array.isArray(st.trace)) p.trace = st.trace;
       }
     });
-    if (Array.isArray(obj.batchMove)) {
+    if (Array.isArray(obj.batchMove) && obj.batchMove.length) {
       var restored = [];
       obj.batchMove.forEach(function (no) {
         var p = findPkg(no);
         if (p && p.st === '已入库') restored.push({ pkg: p });
       });
       S.batchMove = restored;
-      S._batchMoveRestored = true;
+      // 只有确实有待移仓包裹时才回到批量移仓页；空列表不跳转
+      if (restored.length) S._batchMoveRestored = true;
     }
     return true;
   } catch (e) { return false; }
@@ -5126,7 +5128,7 @@ function autoLogin() {
   S.stats = { in: 0, out: 0, sign: 0 };
   $('tbActions').style.display = 'flex';
   $('tabbar').style.display = 'flex';
-  if (S._batchMoveRestored) {
+  if (S._batchMoveRestored && batchMoveList().length) {
     S._batchMoveRestored = false;
     S.batchMoveFail = {};
     S.batchMoveWhOpen = false;
