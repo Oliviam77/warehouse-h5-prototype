@@ -1362,7 +1362,10 @@ function packageListMetadata(type, palletId, context) {
   return meta ? '<div class="meta list-meta" tabindex="0" role="group" aria-label="包裹信息">' + meta + '</div>' : '';
 }
 function packageListContext(value) {
-  return value ? '<span class="list-meta-extra">' + escapeRecordText(value) + '</span>' : '';
+  if (!value) return '';
+  // 去掉末尾多余的分隔符（如「散包 ·」后紧跟托盘/货位标签时不再带点）
+  var txt = String(value).replace(/\s*[·•]\s*$/, '');
+  return txt ? '<span class="list-meta-extra">' + escapeRecordText(txt) + '</span>' : '';
 }
 function packageListFieldTag(value, label, className) {
   var text = value == null ? '' : String(value).trim();
