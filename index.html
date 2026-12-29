@@ -827,9 +827,15 @@
   /* 待发货货位输入框：右侧内嵌扫码按钮（点输入框=键盘/实体扫码，点图标=唤起扫描货位） */
   .prep-loc-field{position:relative;flex:1;min-width:0;}
   .prep-loc-field .input{height:32px;font-size:13.5px;padding:0 36px 0 9px;box-sizing:border-box;}
+  /* 已输入货位：高度/字号/颜色与签收页货位框一致（17px/800/#0E7C3A），输入框加高到 44 */
+  .prep-loc-field.is-set .input{height:44px;font-size:17px;font-weight:800;color:#0E7C3A;letter-spacing:.6px;padding:0 72px 0 12px;font-variant-numeric:tabular-nums;}
+  .prep-loc-field.is-set .prep-loc-clear{right:36px;}
+  .prep-loc-field.is-set .prep-loc-scan{right:5px;}
   .prep-loc-scan{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:none;background:transparent;border-radius:8px;display:grid;place-items:center;color:#8FA5BA;cursor:pointer;padding:0;}
   .prep-loc-scan svg{width:16px;height:16px;display:block;}
   .prep-loc-scan:active{background:#EAF3FA;color:var(--brand);}
+  .prep-loc-clear{position:absolute;right:34px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:none;background:transparent;border-radius:50%;display:grid;place-items:center;color:#8FA5BA;font-size:17px;line-height:1;cursor:pointer;padding:0;font-family:inherit;}
+  .prep-loc-clear:active{background:#EAF3FA;color:var(--brand);}
 </style>
 </head>
 <body>
@@ -1980,7 +1986,8 @@ function prepLocModeHtml() {
   return '<div class="card" id="prepLocMode" style="padding:10px 12px;margin-bottom:10px;">'
     + '<div style="display:flex;align-items:center;gap:9px;">'
     + '<span class="lead-ic" style="width:24px;height:24px;">' + IC.loc + '</span>'
-    + '<div class="prep-loc-field">'
+    + '<div class="prep-loc-field' + (v ? ' is-set' : '') + '">'
+    + (v ? '<button type="button" class="prep-loc-clear" id="prepLocClear" aria-label="删除货位" onclick="doDeletePrepUniformLoc()">×</button>' : '')
     + '<input class="input code" id="prepNewLoc" value="' + escapeRecordText(v) + '"'
     + ' placeholder="输入或扫描新货位" aria-label="新货位" autocomplete="off"'
     + ' oninput="onPrepLocInput(this.value)"'
