@@ -3701,7 +3701,7 @@ function renderBatchMoveSheet(submitting) {
   }).join('');
   $('bmSheet').innerHTML =
     '<div class="bm-hd"><span class="t">确认发起移仓</span><button type="button" class="x" onclick="closeBatchMoveSheet()">×</button></div>'
-    + '<div class="bm-sum">本次共 ' + list.length + ' 件包裹 · 免打托</div>'
+    + '<div class="bm-sum">本次共 ' + list.length + ' 件包裹</div>'
     + '<div class="bm-field bm-wh-wrap"><label class="lb">目标仓<em>*</em></label>'
     + '<button type="button" class="bm-target' + (t.wh ? ' set' : '') + '" id="bmWhBtn" onclick="toggleBatchMoveWh()">'
     + (t.wh ? escapeRecordText(t.wh) : '请选择目标仓库') + '<span class="arw">' + (open ? '▴' : '▾') + '</span></button>'
